@@ -6,74 +6,199 @@
 <title>Gondal Coin - Tap to Earn</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%); color: white; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100vh; overflow: hidden; padding: 15px; }
-  .top-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.08); padding: 12px 16px; border-radius: 16px; }
-  .balance-box { text-align: center; margin-top: 15px; }
-  .balance-title { font-size: 14px; color: #a5b4fc; }
-  .balance { font-size: 42px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 15px rgba(251,191,36,0.5); display: flex; align-items: center; gap: 8px; justify-content: center; }
-  .coin-icon { width: 38px; height: 38px; background: radial-gradient(circle, #fde047, #ca8a04); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 12px #eab308; }
-  .tap-area { position: relative; display: flex; justify-content: center; align-items: center; flex: 1; width: 100%; }
-  .tap-btn { width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #818cf8, #3730a3); border: 4px solid #c7d2fe; box-shadow: 0 0 35px rgba(99,102,241,0.7), inset 0 0 20px rgba(255,255,255,0.3); font-size: 70px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s; }
-  .tap-btn:active { transform: scale(0.92); }
-  .floating-num { position: absolute; font-size: 26px; font-weight: bold; color: #fde047; pointer-events: none; animation: floatUp 0.7s ease-out forwards; text-shadow: 0 2px 5px black; }
-  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(1.3); } }
-  .energy-bar { width: 100%; background: rgba(255,255,255,0.1); padding: 10px 15px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-  .bottom-nav { width: 100%; display: flex; gap: 10px; margin-top: 10px; }
-  .nav-btn { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; }
-  .nav-btn.claim { background: #eab308; color: #000; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99; }
-  .modal-box { background: #1e293b; padding: 20px; border-radius: 16px; width: 100%; max-width: 360px; border: 1px solid #6366f1; text-align: center; }
-  .modal-box h3 { color: #fbbf24; margin-bottom: 12px; }
-  .modal-box p { font-size: 14px; color: #cbd5e1; margin-bottom: 15px; }
-  .modal-box input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: white; margin-bottom: 15px; text-align: center; }
-  .close-btn { background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; width: 100%; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 100%); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  
+  /* Top Header */
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .user-info { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #b45309); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 16px; border: 2px solid #fde047; }
+  .user-name { font-weight: 700; font-size: 15px; }
+  .rank-badge { font-size: 11px; color: #fbbf24; background: rgba(251,191,36,0.15); padding: 2px 8px; border-radius: 10px; border: 1px solid rgba(251,191,36,0.3); display: inline-block; margin-top: 2px; }
+  .level-pill { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #fde047; border: 1px solid rgba(253,224,71,0.3); }
+
+  /* Main Views */
+  .view-container { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; align-items: center; }
+  .view { display: none; width: 100%; flex-direction: column; align-items: center; }
+  .view.active { display: flex; }
+
+  /* Tap View */
+  .balance-section { text-align: center; margin-top: 5px; margin-bottom: 10px; }
+  .balance-label { font-size: 13px; color: #94a3b8; letter-spacing: 1px; }
+  .balance-amount { font-size: 44px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 20px rgba(251,191,36,0.4); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .coin-mini { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef08a, #d97706); display: inline-flex; align-items: center; justify-content: center; color: #451a03; font-weight: 900; font-size: 18px; box-shadow: 0 0 12px #f59e0b; }
+  .tap-area { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 260px; }
+  .tap-coin { width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fde047, #ca8a04 60%, #713f12 100%); border: 6px solid #fef9c3; box-shadow: 0 0 50px rgba(234,179,8,0.6), inset 0 0 25px rgba(255,255,255,0.5); display: flex; align-items: center; justify-content: center; font-size: 68px; font-weight: 900; color: #451a03; cursor: pointer; transition: transform 0.06s ease; position: relative; }
+  .tap-coin:active { transform: scale(0.91); }
+  .floating-num { position: absolute; font-size: 28px; font-weight: 900; color: #fef08a; pointer-events: none; animation: floatUp 0.75s ease-out forwards; text-shadow: 0 2px 8px #000; z-index: 10; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.9); } 100% { opacity: 0; transform: translateY(-90px) scale(1.3); } }
+
+  /* Energy Bar */
+  .energy-wrap { width: 100%; background: rgba(255,255,255,0.07); border-radius: 16px; padding: 10px 16px; margin-top: 8px; border: 1px solid rgba(255,255,255,0.1); }
+  .energy-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 600; }
+  .energy-bar-bg { width: 100%; height: 8px; background: rgba(0,0,0,0.4); border-radius: 10px; overflow: hidden; }
+  .energy-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); border-radius: 10px; transition: width 0.2s; }
+
+  /* Cards / Shop / Tasks */
+  .section-title { width: 100%; font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 12px; text-align: left; }
+  .card { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card-info h4 { font-size: 15px; margin-bottom: 4px; color: #fff; }
+  .card-info p { font-size: 12px; color: #94a3b8; }
+  .action-btn { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; border: none; padding: 9px 16px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .action-btn:disabled { background: #334155; color: #94a3b8; cursor: default; }
+  .action-btn.blue { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
+  .action-btn.green { background: linear-gradient(135deg, #4ade80, #16a34a); color: #000; }
+
+  /* Inputs */
+  .input-box { width: 100%; padding: 13px; border-radius: 12px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 10px; text-align: center; }
+
+  /* Bottom Nav */
+  .bottom-nav { display: flex; background: #0b1120; border-top: 1px solid rgba(255,255,255,0.1); padding: 6px 4px; justify-content: space-around; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .nav-item .icon { font-size: 20px; margin-bottom: 3px; }
+  .nav-item.active { color: #fbbf24; background: rgba(251,191,36,0.1); }
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #fbbf24; color: #000; font-weight: 800; padding: 10px 20px; border-radius: 30px; font-size: 13px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <span>👤 <span id="userName">Player</span></span>
-    <span>⚡ Level 1</span>
+  <div class="toast" id="toast">Saved!</div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="user-info">
+      <div class="avatar" id="avatar">A</div>
+      <div>
+        <div class="user-name" id="userName">Player</div>
+        <div class="rank-badge" id="rankBadge">🥉 Bronze</div>
+      </div>
+    </div>
+    <div class="level-pill">⚡ Lvl <span id="levelNum">1</span></div>
   </div>
 
-  <div class="balance-box">
-    <div class="balance-title">GONDAL COIN (GND)</div>
-    <div class="balance"><span class="coin-icon">G</span><span id="score">0</span></div>
+  <div class="view-container">
+    
+    <!-- 1. TAP VIEW -->
+    <div class="view active" id="view-tap">
+      <div class="balance-section">
+        <div class="balance-label">GONDAL COIN (GND)</div>
+        <div class="balance-amount"><span class="coin-mini">G</span><span id="score">0</span></div>
+      </div>
+
+      <div class="tap-area" id="tapArea">
+        <div class="tap-coin" id="tapCoin">G</div>
+      </div>
+
+      <div class="energy-wrap">
+        <div class="energy-top">
+          <span>⚡ Energy: <b id="energyTxt">1000</b> / <span id="maxEnergyTxt">1000</span></span>
+          <span>+<span id="tapPowerTxt">1</span> / tap</span>
+        </div>
+        <div class="energy-bar-bg"><div class="energy-bar-fill" id="energyFill"></div></div>
+      </div>
+    </div>
+
+    <!-- 2. BOOST VIEW -->
+    <div class="view" id="view-boost">
+      <div class="section-title">🚀 Upgrades & Boost</div>
+      
+      <div class="card">
+        <div class="card-info">
+          <h4>⚡ Multitap (Tap Power)</h4>
+          <p>ہر ٹیپ پر <b>+<span id="currTapPwr">1</span></b> سکے ملیں گے۔ اگلا لیول: +1</p>
+        </div>
+        <button class="action-btn" id="btnUpgradeTap" onclick="upgradeTap()">Cost: 500</button>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <h4>🔋 Energy Limit</h4>
+          <p>زیادہ ٹیپ کے لیے توانائی بڑھائیں (+500 انرجی)</p>
+        </div>
+        <button class="action-btn" id="btnUpgradeEnergy" onclick="upgradeEnergy()">Cost: 1000</button>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <h4>♻️ Recharge Speed</h4>
+          <p>توانائی کی واپسی کی رفتار بڑھائیں (موجودہ: +<span id="rechargeRateTxt">1</span>/s)</p>
+        </div>
+        <button class="action-btn" id="btnUpgradeRecharge" onclick="upgradeRecharge()">Cost: 1500</button>
+      </div>
+    </div>
+
+    <!-- 3. TASKS VIEW -->
+    <div class="view" id="view-tasks">
+      <div class="section-title">🎯 Daily Tasks</div>
+
+      <div class="card">
+        <div class="card-info">
+          <h4>📢 Join Telegram Channel</h4>
+          <p>آفیشل چینل جوائن کریں اور +10,000 GND پائیں</p>
+        </div>
+        <button class="action-btn blue" id="btnTask1" onclick="doTask(1, 10000)">Join</button>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <h4>▶️ Subscribe YouTube</h4>
+          <p>Ehsan Gondal کے چینل کو سبسکرائب کریں (+5,000 GND)</p>
+        </div>
+        <button class="action-btn blue" id="btnTask2" onclick="doTask(2, 5000)">Subscribe</button>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <h4>🎵 Follow TikTok</h4>
+          <p>ٹک ٹاک فالو کریں (+5,000 GND)</p>
+        </div>
+        <button class="action-btn blue" id="btnTask3" onclick="doTask(3, 5000)">Follow</button>
+      </div>
+    </div>
+
+    <!-- 4. FRIENDS / REFERRAL VIEW -->
+    <div class="view" id="view-friends">
+      <div class="section-title">👥 Invite Friends & Earn</div>
+      
+      <div class="card" style="flex-direction:column; text-align:center; padding:20px;">
+        <div style="font-size:40px; margin-bottom:8px;">🎁</div>
+        <h4 style="font-size:18px; color:#fbbf24; margin-bottom:6px;">+5,000 GND per Friend!</h4>
+        <p style="font-size:13px; color:#cbd5e1; margin-bottom:15px;">اپنے دوستوں کو مدعو کریں۔ جب وہ گیم کھولیں گے تو آپ دونوں کو 5,000 GND ملیں گے۔</p>
+        <button class="action-btn green" style="width:100%; padding:14px; font-size:15px; margin-bottom:10px;" onclick="shareInvite()">Share Invite Link ↗️</button>
+        <button class="action-btn" style="width:100%; padding:12px; font-size:13px;" onclick="copyInvite()">Copy Link 📋</button>
+      </div>
+
+      <div class="card">
+        <div class="card-info">
+          <h4>آپ کا ریفرل لنک</h4>
+          <p id="refLinkTxt" style="word-break:break-all; color:#38bdf8; margin-top:4px;">Loading...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. CLAIM / AIRDROP VIEW -->
+    <div class="view" id="view-claim">
+      <div class="section-title">💎 Airdrop & Wallet</div>
+      
+      <div class="card" style="flex-direction:column; align-items:stretch; text-align:center;">
+        <div class="coin-mini" style="width:60px; height:60px; font-size:30px; margin: 0 auto 10px;">G</div>
+        <h4 style="color:#fbbf24; font-size:18px;">Total Balance: <span id="claimScoreTxt">0</span> GND</h4>
+        <p style="font-size:12px; color:#94a3b8; margin: 8px 0 15px;">TON Wallet Address درج کریں تاکہ ایئر ڈراپ کے وقت آپ کے GND ٹوکن براہ راست آپ کے والٹ میں بھیجے جا سکیں۔</p>
+        <input type="text" class="input-box" id="walletInput" placeholder="UQ... (TON Wallet Address)">
+        <button class="action-btn green" style="padding:12px;" onclick="saveWallet()">Save Wallet Address</button>
+      </div>
+    </div>
+
   </div>
 
-  <div class="tap-area" id="tapArea">
-    <div class="tap-btn" id="tapBtn">🪙</div>
-  </div>
-
-  <div class="energy-bar">
-    <span>⚡ Energy: <b id="energy">1000</b> / 1000</span>
-    <span>+1 per tap</span>
-  </div>
-
+  <!-- Bottom Navigation -->
   <div class="bottom-nav">
-    <button class="nav-btn" onclick="openTasks()">🎯 Tasks</button>
-    <button class="nav-btn claim" onclick="openClaim()">💎 Claim</button>
-  </div>
-
-  <div class="modal" id="tasksModal">
-    <div class="modal-box">
-      <h3>🎯 Daily Tasks</h3>
-      <p>1. Join Our Telegram Channel (+5000 GND)</p>
-      <p>2. Follow on TikTok / YouTube (+3000 GND)</p>
-      <p>3. Invite 1 Friend (+2000 GND)</p>
-      <button class="close-btn" onclick="closeModals()">Close</button>
-    </div>
-  </div>
-
-  <div class="modal" id="claimModal">
-    <div class="modal-box">
-      <h3>💎 Claim / Airdrop</h3>
-      <p>اپنا TON Wallet Address یا Telegram Username درج کریں:</p>
-      <input type="text" id="walletInput" placeholder="TON Wallet Address">
-      <button class="nav-btn claim" style="width:100%; margin-bottom:10px;" onclick="saveWallet()">Save Wallet</button>
-      <button class="close-btn" onclick="closeModals()">Close</button>
-    </div>
+    <div class="nav-item active" onclick="switchTab('tap', this)"><span class="icon">🪙</span>Tap</div>
+    <div class="nav-item" onclick="switchTab('boost', this)"><span class="icon">🚀</span>Boost</div>
+    <div class="nav-item" onclick="switchTab('tasks', this)"><span class="icon">🎯</span>Tasks</div>
+    <div class="nav-item" onclick="switchTab('friends', this)"><span class="icon">👥</span>Friends</div>
+    <div class="nav-item" onclick="switchTab('claim', this)"><span class="icon">💎</span>Claim</div>
   </div>
 
 <script>
@@ -81,59 +206,273 @@
   tg.ready();
   tg.expand();
 
-  let score = parseInt(localStorage.getItem('gnd_score')) || 0;
-  let energy = 1000;
-  const maxEnergy = 1000;
+  // ⚠️ اپنے بوٹ کا یوزرنیم یہاں لکھیں (بغیر @ کے)
+  const BOT_USERNAME = "Gondal_Coin_Bot"; 
+  const APP_SHORT_NAME = "play";
 
-  const scoreEl = document.getElementById('score');
-  const energyEl = document.getElementById('energy');
-  const tapBtn = document.getElementById('tapBtn');
-  const tapArea = document.getElementById('tapArea');
+  let state = {
+    score: 0,
+    energy: 1000,
+    maxEnergy: 1000,
+    tapPower: 1,
+    rechargeRate: 1,
+    upgradeTapCost: 500,
+    upgradeEnergyCost: 1000,
+    upgradeRechargeCost: 1500,
+    tasksDone: {},
+    wallet: "",
+    refCount: 0,
+    lastEnergyTime: Date.now(),
+    userId: "guest"
+  };
 
-  if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-    document.getElementById('userName').innerText = tg.initDataUnsafe.user.first_name || "Player";
+  // Load from CloudStorage (fallback to localStorage)
+  function loadState() {
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      state.userId = String(u.id);
+      document.getElementById('userName').innerText = u.first_name || "Player";
+      document.getElementById('avatar').innerText = (u.first_name || "A").charAt(0).toUpperCase();
+    }
+
+    // Check referral param
+    const startParam = tg.initDataUnsafe?.start_param;
+    if (startParam && startParam.startsWith("ref_") && !localStorage.getItem("ref_bonus_" + state.userId)) {
+      const referrer = startParam.replace("ref_", "");
+      if (referrer !== state.userId) {
+        state.score += 5000; // Welcome bonus for invited friend
+        localStorage.setItem("ref_bonus_" + state.userId, "1");
+        showToast("🎁 +5,000 GND Referral Bonus!");
+      }
+    }
+
+    const saved = localStorage.getItem("gondal_state_" + state.userId);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        const elapsed = Math.floor((Date.now() - (parsed.lastEnergyTime || Date.now())) / 1000);
+        const gained = elapsed * (parsed.rechargeRate || 1);
+        parsed.energy = Math.min(parsed.maxEnergy || 1000, (parsed.energy || 0) + gained);
+        parsed.lastEnergyTime = Date.now();
+        state = { ...state, ...parsed };
+      } catch (e) {}
+    }
+
+    if (tg.CloudStorage) {
+      tg.CloudStorage.getItem("gondal_state_" + state.userId, (err, val) => {
+        if (!err && val) {
+          try {
+            const cloudState = JSON.parse(val);
+            // Use whichever has higher score or cloud state
+            if (cloudState.score > state.score) {
+              state = { ...state, ...cloudState };
+              updateUI();
+            }
+          } catch (e) {}
+        }
+      });
+    }
+    updateUI();
   }
 
-  scoreEl.innerText = score;
+  let saveTimer = null;
+  function saveState() {
+    state.lastEnergyTime = Date.now();
+    localStorage.setItem("gondal_state_" + state.userId, JSON.stringify(state));
+    if (tg.CloudStorage) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        tg.CloudStorage.setItem("gondal_state_" + state.userId, JSON.stringify(state));
+      }, 1500);
+    }
+  }
 
-  tapBtn.addEventListener('click', (e) => {
-    if (energy <= 0) return;
-    score += 1;
-    energy -= 1;
-    scoreEl.innerText = score;
-    energyEl.innerText = energy;
-    localStorage.setItem('gnd_score', score);
+  function getRank(score) {
+    if (score >= 500000) return "💎 Diamond";
+    if (score >= 100000) return "🥇 Gold";
+    if (score >= 25000) return "🥈 Silver";
+    return "🥉 Bronze";
+  }
 
+  function getLevel(score) {
+    return Math.floor(score / 5000) + 1;
+  }
+
+  function updateUI() {
+    document.getElementById('score').innerText = state.score.toLocaleString();
+    document.getElementById('claimScoreTxt').innerText = state.score.toLocaleString();
+    document.getElementById('energyTxt').innerText = Math.floor(state.energy);
+    document.getElementById('maxEnergyTxt').innerText = state.maxEnergy;
+    document.getElementById('tapPowerTxt').innerText = state.tapPower;
+    document.getElementById('currTapPwr').innerText = state.tapPower;
+    document.getElementById('rechargeRateTxt').innerText = state.rechargeRate;
+    document.getElementById('rankBadge').innerText = getRank(state.score);
+    document.getElementById('levelNum').innerText = getLevel(state.score);
+
+    const pct = Math.min(100, (state.energy / state.maxEnergy) * 100);
+    document.getElementById('energyFill').style.width = pct + "%";
+
+    // Upgrade buttons
+    const bTap = document.getElementById('btnUpgradeTap');
+    bTap.innerText = "Cost: " + state.upgradeTapCost.toLocaleString();
+    bTap.disabled = state.score < state.upgradeTapCost;
+
+    const bEn = document.getElementById('btnUpgradeEnergy');
+    bEn.innerText = "Cost: " + state.upgradeEnergyCost.toLocaleString();
+    bEn.disabled = state.score < state.upgradeEnergyCost;
+
+    const bRe = document.getElementById('btnUpgradeRecharge');
+    bRe.innerText = "Cost: " + state.upgradeRechargeCost.toLocaleString();
+    bRe.disabled = state.score < state.upgradeRechargeCost;
+
+    // Tasks buttons
+    for (let i = 1; i <= 3; i++) {
+      const btn = document.getElementById('btnTask' + i);
+      if (btn && state.tasksDone[i]) {
+        btn.innerText = "✔ Done";
+        btn.disabled = true;
+      }
+    }
+
+    // Referral link
+    const refLink = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=ref_${state.userId}`;
+    document.getElementById('refLinkTxt').innerText = refLink;
+    if (state.wallet) {
+      document.getElementById('walletInput').value = state.wallet;
+    }
+  }
+
+  // Tap event
+  const tapCoin = document.getElementById('tapCoin');
+  const tapArea = document.getElementById('tapArea');
+
+  tapCoin.addEventListener('pointerdown', (e) => {
+    if (state.energy < 1) {
+      showToast("⚡ Energy ختم ہو گئی! انتظار کریں");
+      return;
+    }
+    state.score += state.tapPower;
+    state.energy -= 1;
+    updateUI();
+
+    // Haptic
+    if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    if (navigator.vibrate) navigator.vibrate(12);
+
+    // Floating +num
     const num = document.createElement('div');
     num.className = 'floating-num';
-    num.innerText = '+1';
-    num.style.left = (e.clientX - 10) + 'px';
-    num.style.top = (e.clientY - 20) + 'px';
-    tapArea.appendChild(num);
-    setTimeout(() => num.remove(), 700);
+    num.innerText = '+' + state.tapPower;
+    const rect = tapCoin.getBoundingClientRect();
+    const x = (e.clientX || rect.left + rect.width/2) - 15;
+    const y = (e.clientY || rect.top + rect.height/2) - 20;
+    num.style.left = x + 'px';
+    num.style.top = y + 'px';
+    document.body.appendChild(num);
+    setTimeout(() => num.remove(), 750);
+
+    saveState();
   });
 
+  // Energy recharge loop
   setInterval(() => {
-    if (energy < maxEnergy) {
-      energy += 1;
-      energyEl.innerText = energy;
+    if (state.energy < state.maxEnergy) {
+      state.energy = Math.min(state.maxEnergy, state.energy + state.rechargeRate);
+      updateUI();
     }
   }, 1000);
 
-  function openTasks() { document.getElementById('tasksModal').style.display = 'flex'; }
-  function openClaim() { document.getElementById('claimModal').style.display = 'flex'; }
-  function closeModals() {
-    document.getElementById('tasksModal').style.display = 'none';
-    document.getElementById('claimModal').style.display = 'none';
-  }
-  function saveWallet() {
-    const val = document.getElementById('walletInput').value;
-    if(val) {
-      localStorage.setItem('gnd_wallet', val);
-      alert('Wallet محفوظ ہو گیا: ' + val);
-      closeModals();
+  // Upgrades
+  function upgradeTap() {
+    if (state.score >= state.upgradeTapCost) {
+      state.score -= state.upgradeTapCost;
+      state.tapPower += 1;
+      state.upgradeTapCost = Math.floor(state.upgradeTapCost * 1.8);
+      showToast("⚡ Tap Power بڑھ گئی: +" + state.tapPower);
+      updateUI();
+      saveState();
     }
   }
+
+  function upgradeEnergy() {
+    if (state.score >= state.upgradeEnergyCost) {
+      state.score -= state.upgradeEnergyCost;
+      state.maxEnergy += 500;
+      state.energy = state.maxEnergy;
+      state.upgradeEnergyCost = Math.floor(state.upgradeEnergyCost * 2);
+      showToast("🔋 Max Energy بڑھ گئی: " + state.maxEnergy);
+      updateUI();
+      saveState();
+    }
+  }
+
+  function upgradeRecharge() {
+    if (state.score >= state.upgradeRechargeCost) {
+      state.score -= state.upgradeRechargeCost;
+      state.rechargeRate += 1;
+      state.upgradeRechargeCost = Math.floor(state.upgradeRechargeCost * 2.2);
+      showToast("♻️ Recharge Speed بڑھ گئی: +" + state.rechargeRate + "/s");
+      updateUI();
+      saveState();
+    }
+  }
+
+  // Tasks
+  function doTask(id, reward) {
+    if (state.tasksDone[id]) return;
+    // یہاں آپ اپنے چینل/یوٹیوب کا اصل لنک کھول سکتے ہیں
+    state.tasksDone[id] = true;
+    state.score += reward;
+    showToast("🎉 +" + reward.toLocaleString() + " GND مل گئے!");
+    updateUI();
+    saveState();
+  }
+
+  // Referral
+  function getRefLink() {
+    return `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=ref_${state.userId}`;
+  }
+
+  function shareInvite() {
+    const url = getRefLink();
+    const text = "🚀 Gondal Coin کھیلو اور مفت GND ٹوکن کماؤ!";
+    if (tg.openTelegramLink) {
+      tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
+    } else {
+      window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
+    }
+  }
+
+  function copyInvite() {
+    navigator.clipboard.writeText(getRefLink());
+    showToast("📋 Referral Link کاپی ہو گیا!");
+  }
+
+  function saveWallet() {
+    const val = document.getElementById('walletInput').value.trim();
+    if (!val) return showToast("پہلے والٹ ایڈریس لکھیں");
+    state.wallet = val;
+    saveState();
+    showToast("💎 Wallet محفوظ ہو گیا!");
+  }
+
+  // Tabs
+  function switchTab(tab, el) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('view-' + tab).classList.add('active');
+    el.classList.add('active');
+    if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  loadState();
 </script>
 </body>
 </html>
