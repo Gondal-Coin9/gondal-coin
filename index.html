@@ -3,193 +3,208 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Gondal Coin v16 - 1050+ NFT Categories & Tap Popup</title>
+<title>Gondal Coin v13 - TikTok Shorts, Gifts & Creator Levels</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-  body{background:radial-gradient(circle at top,#1e1b4b 0%,#070a12 100%);color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-  .header{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(255,255,255,0.05);border-bottom:1px solid rgba(255,255,255,0.06);gap:6px}
-  .user-info{display:flex;align-items:center;gap:7px;min-width:0;cursor:pointer}
-  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#b45309);display:flex;align-items:center;justify-content:center;font-weight:bold;color:#000;font-size:15px;border:2px solid #fde047;flex-shrink:0;overflow:hidden}
-  .avatar img{width:100%;height:100%;object-fit:cover}
-  .user-name{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:105px}
-  .rank-badge{font-size:10px;color:#fbbf24;background:rgba(251,191,36,0.15);padding:1px 6px;border-radius:8px;border:1px solid rgba(251,191,36,0.3);display:inline-block}
-  .level-pill{background:rgba(255,255,255,0.1);padding:5px 9px;border-radius:14px;font-size:11px;font-weight:bold;color:#fde047;border:1px solid rgba(253,224,71,0.3);white-space:nowrap}
-  .top-quick-bar{display:flex;justify-content:space-around;align-items:center;padding:6px 8px;background:rgba(15,23,42,0.85);border-bottom:1px solid rgba(255,255,255,0.08);gap:5px}
-  .top-q-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#cbd5e1;font-size:10px;font-weight:700;cursor:pointer}
-  .top-q-btn .icon{font-size:16px;margin-bottom:1px}
-  .top-q-btn.active-top{background:rgba(251,191,36,0.22);border-color:#fbbf24;color:#fde047}
-  .view-container{flex:1;overflow-y:auto;padding:8px 10px 16px;display:flex;flex-direction:column;align-items:center}
-  .view{display:none;width:100%;flex-direction:column;align-items:center}
-  .view.active{display:flex}
-  .balance-section{text-align:center;margin-top:2px}
-  .balance-label{font-size:11px;color:#94a3b8;letter-spacing:1px}
-  .balance-amount{font-size:40px;font-weight:900;color:#fbbf24;text-shadow:0 0 22px rgba(251,191,36,0.5);display:flex;align-items:center;justify-content:center;gap:7px}
-  .coin-mini{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fef08a,#d97706);display:inline-flex;align-items:center;justify-content:center;color:#451a03;font-weight:900;font-size:17px;box-shadow:0 0 12px #f59e0b}
-  .combo-bar-wrap{width:100%;display:flex;justify-content:space-between;align-items:center;margin:6px 0;padding:7px 11px;background:rgba(255,255,255,0.06);border-radius:12px;border:1px solid rgba(255,255,255,0.1);gap:6px}
-  .combo-txt{font-size:12px;font-weight:800;color:#38bdf8}
-  .passive-collect-btn{background:linear-gradient(135deg,#4ade80,#16a34a);color:#000;border:none;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:900;cursor:pointer}
-  .tap-area{position:relative;flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:245px}
-  .tap-coin{width:min(68vw,255px);height:min(68vw,255px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b 50%,#92400e 100%);border:8px solid #fef9c3;box-shadow:0 0 60px rgba(245,158,11,0.85),inset 0 0 30px rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;font-size:86px;font-weight:900;color:#451a03;cursor:pointer;transition:transform 0.05s ease}
-  .tap-coin:active{transform:scale(0.88)}
-  .floating-num{position:absolute;font-size:30px;font-weight:900;color:#fef08a;pointer-events:none;animation:floatUp 0.75s ease-out forwards;text-shadow:0 2px 10px #000;z-index:10}
-  .floating-crit{position:absolute;font-size:40px;font-weight:900;color:#f43f5e;pointer-events:none;animation:floatUp 0.9s ease-out forwards;text-shadow:0 0 15px #fde047;z-index:12}
-  @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(0.9)}100%{opacity:0;transform:translateY(-100px) scale(1.45)}}
-  .energy-wrap{width:100%;background:rgba(255,255,255,0.07);border-radius:14px;padding:8px 12px;margin-top:4px;border:1px solid rgba(255,255,255,0.1)}
-  .energy-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;font-weight:600}
-  .energy-bar-bg{width:100%;height:7px;background:rgba(0,0,0,0.45);border-radius:10px;overflow:hidden}
-  .energy-bar-fill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fde047);border-radius:10px;transition:width 0.2s}
-  .section-title{width:100%;font-size:15px;font-weight:800;color:#fbbf24;margin-bottom:7px;text-align:left}
-  .card{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:7px}
-  .card-info h4{font-size:13px;margin-bottom:2px;color:#fff}
-  .card-info p{font-size:11px;color:#94a3b8}
-  .action-btn{background:linear-gradient(135deg,#fbbf24,#d97706);color:#000;border:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
-  .action-btn:disabled{background:#334155;color:#94a3b8}
-  .action-btn.blue{background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff}
-  .action-btn.green{background:linear-gradient(135deg,#4ade80,#16a34a);color:#000}
-  .action-btn.red{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff}
-  .input-box{width:100%;padding:9px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;margin-bottom:6px;text-align:center}
-  .pvp-arena{width:100%;text-align:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:15px;padding:11px}
-  .pvp-scores{display:flex;justify-content:space-around;margin:7px 0}
-  .pvp-box{background:rgba(0,0,0,0.35);padding:7px 16px;border-radius:12px;min-width:100px}
-  .pvp-box span{display:block;font-size:23px;font-weight:900;color:#fde047}
-  .pvp-btn{width:100%;height:82px;border-radius:15px;background:radial-gradient(circle,#ef4444,#991b1b);border:3px solid #fca5a5;color:#fff;font-size:19px;font-weight:900;margin-top:7px;cursor:pointer}
-  .pvp-btn:disabled{background:#334155;border-color:#475569}
-  canvas#tradeChart{width:100%;height:120px;background:rgba(0,0,0,0.4);border-radius:12px;border:1px solid rgba(255,255,255,0.12);margin-bottom:7px}
-  .hold-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;margin-bottom:7px}
-  .hold-btn{padding:6px 2px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#e2e8f0;font-size:10px;font-weight:800;cursor:pointer;text-align:center}
-  .hold-btn.active{background:linear-gradient(135deg,#fbbf24,#d97706);color:#000;border-color:#fde047}
-  .hold-card{width:100%;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.35);border-radius:11px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:11px}
-  .chat-box{width:100%;height:220px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:7px}
-  .bubble{max-width:82%;padding:7px 10px;border-radius:14px;font-size:12px;line-height:1.4;word-break:break-word}
-  .bubble.me{align-self:flex-end;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff}
-  .bubble.them{align-self:flex-start;background:rgba(255,255,255,0.12);color:#f1f5f9}
-  .bubble img{max-width:150px;border-radius:8px;margin-top:4px;display:block}
-  .call-overlay{position:fixed;inset:0;background:#000;z-index:2000;display:none;flex-direction:column;justify-content:space-between}
-  .call-overlay.active{display:flex}
-  .remote-video{width:100%;flex:1;object-fit:cover;background:#000}
-  .local-video{position:absolute;top:14px;right:14px;width:105px;height:145px;object-fit:cover;border-radius:12px;border:2px solid #fbbf24;background:#111;z-index:2005}
-  .call-controls{display:flex;justify-content:space-around;padding:15px 10px;background:rgba(15,23,42,0.95)}
-  .call-ctrl-btn{width:52px;height:52px;border-radius:50%;border:none;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff}
-  .call-ctrl-btn.end{background:#dc2626}
-  .call-ctrl-btn.norm{background:#334155}
-  .incoming-modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:2500;display:none;align-items:center;justify-content:center;padding:20px}
-  .incoming-box{background:#1e293b;border:2px solid #fbbf24;border-radius:18px;padding:20px;text-align:center;width:100%;max-width:320px}
-  /* Modal / Popups */
-  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:1500;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
-  .modal-overlay.open{display:flex}
-  .modal-sheet{width:100%;max-width:500px;max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,#1e1b4b 0%,#0f172a 100%);border-top:2px solid #fbbf24;border-radius:22px 22px 0 0;padding:14px 14px 22px}
-  .popup-handle{width:44px;height:4px;background:rgba(255,255,255,0.35);border-radius:4px;margin:0 auto 10px}
-  .popup-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .popup-header h3{color:#fbbf24;font-size:15px;font-weight:900}
-  /* Shorts */
-  #view-shorts{padding:0}
-  .tt-header-clean{width:100%;display:flex;justify-content:space-between;align-items:center;padding:2px 0 8px;gap:6px}
-  .tt-tabs-left{display:flex;align-items:center;gap:14px}
-  .tt-tab{font-size:13px;font-weight:800;color:#94a3b8;cursor:pointer;position:relative;padding-bottom:4px}
-  .tt-tab.active{color:#fff}
-  .tt-tab.active::after{content:"";position:absolute;bottom:0;left:15%;width:70%;height:3px;background:#f43f5e;border-radius:2px}
-  .tt-right-controls{display:flex;gap:6px;align-items:center}
-  .tt-icon-pill{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:#fff}
-  .tt-menu-btn{background:linear-gradient(135deg,#f43f5e,#fbbf24);color:#000;border:none;padding:7px 11px;border-radius:20px;font-size:11px;font-weight:900;cursor:pointer}
-  .tt-side-float{position:fixed;right:10px;top:44%;display:flex;flex-direction:column;gap:8px;z-index:90}
-  .tt-side-btn{width:42px;height:42px;border-radius:50%;background:rgba(15,23,42,0.85);border:1px solid rgba(251,191,36,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;color:#fde047;cursor:pointer}
-  .tt-side-btn small{font-size:7px;color:#fff}
-  .tt-feed{width:100%;display:flex;flex-direction:column;gap:14px;padding-bottom:12px}
-  .tt-card{position:relative;width:100%;height:465px;background:#000;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,0.14)}
-  .tt-card video{width:100%;height:100%;object-fit:cover}
-  .tt-top-overlay{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:5;pointer-events:none}
-  .tt-pill{background:rgba(0,0,0,0.55);padding:3px 9px;border-radius:12px;font-size:10px;font-weight:800;color:#fde047;pointer-events:auto}
-  .tt-del-btn{background:rgba(220,38,38,0.85);border:none;color:#fff;padding:4px 9px;border-radius:10px;font-size:10px;font-weight:800;cursor:pointer;pointer-events:auto}
-  .tt-right-bar{position:absolute;right:8px;bottom:75px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:6}
-  .tt-act-item{display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 4px #000;cursor:pointer}
-  .tt-act-icon{width:38px;height:38px;border-radius:50%;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:2px}
-  .tt-avatar-wrap{position:relative;width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:#fbbf24;color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
-  .tt-avatar-wrap img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-  .tt-follow-plus{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);background:#f43f5e;color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;border:1px solid #fff;white-space:nowrap;font-weight:900}
-  .tt-follow-plus.followed{background:#16a34a}
-  .tt-bottom-left{position:absolute;left:10px;bottom:78px;max-width:66%;z-index:6;text-shadow:0 1px 5px #000}
-  .tt-author-line{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
-  .tt-author-name{font-size:14px;font-weight:900;color:#fff}
-  .tt-lvl-badge{font-size:9px;background:linear-gradient(135deg,#fbbf24,#d97706);color:#000;padding:1px 6px;border-radius:8px;font-weight:900}
-  .tt-caption{font-size:12px;color:#f1f5f9;line-height:1.35;margin-bottom:4px}
-  .tt-hashtags{font-size:12px;color:#38bdf8;font-weight:800;margin-bottom:5px;word-break:break-word}
-  .tt-social-links{display:flex;gap:5px;margin-top:4px}
-  .tt-soc-btn{padding:2px 7px;border-radius:8px;font-size:10px;font-weight:800;text-decoration:none;color:#fff;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.25)}
-  .tt-stats-pink{position:absolute;bottom:10px;left:10px;right:10px;background:linear-gradient(90deg,#f43f5e,#ec4899);border-radius:12px;padding:7px 12px;display:flex;justify-content:space-around;align-items:center;font-size:12px;font-weight:900;color:#fff;z-index:6}
-  .tt-comments-sheet{position:absolute;inset:0;background:rgba(2,6,23,0.94);z-index:20;display:none;flex-direction:column;padding:12px}
-  .tt-comments-sheet.open{display:flex}
-  .tt-comments-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
-  .tt-comment-row{background:rgba(255,255,255,0.08);padding:6px 9px;border-radius:10px;font-size:12px}
-  /* NFT Categories & Cards */
-  .cat-pills{display:flex;gap:6px;width:100%;margin-bottom:8px;overflow-x:auto;padding-bottom:2px}
-  .cat-pill{flex:1;min-width:78px;padding:8px 6px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#cbd5e1;font-size:11px;font-weight:900;text-align:center;cursor:pointer}
-  .cat-pill.active-bronze{background:rgba(180,83,9,0.35);border-color:#d97706;color:#fde68a}
-  .cat-pill.active-silver{background:rgba(148,163,184,0.3);border-color:#cbd5e1;color:#fff}
-  .cat-pill.active-gold{background:rgba(251,191,36,0.28);border-color:#fbbf24;color:#fde047}
-  .cat-pill.active-diamond{background:rgba(56,189,248,0.25);border-color:#38bdf8;color:#7dd3fc}
-  .nft-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-  .nft-card{background:linear-gradient(145deg,rgba(30,41,59,0.92),rgba(15,23,42,0.96));border:2px solid rgba(251,191,36,0.3);border-radius:15px;padding:9px;display:flex;flex-direction:column;align-items:center;text-align:center}
-  .nft-card.bronze{border-color:#b45309}
-  .nft-card.silver{border-color:#94a3b8}
-  .nft-card.gold{border-color:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,0.25)}
-  .nft-card.diamond{border-color:#38bdf8;box-shadow:0 0 14px rgba(56,189,248,0.35)}
-  .nft-art{width:56px;height:56px;border-radius:12px;background:radial-gradient(circle,#334155,#0f172a);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:4px;border:1px solid rgba(255,255,255,0.15)}
-  .nft-name{font-size:11px;font-weight:800;color:#fde047;margin-bottom:2px}
-  .nft-rarity{font-size:9px;padding:2px 6px;border-radius:7px;background:rgba(255,255,255,0.1);margin-bottom:3px}
-  .nft-inc{font-size:10px;color:#4ade80;font-weight:700;margin-bottom:5px}
-  .nft-card button{width:100%;padding:6px;font-size:10px}
-  .pager-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:8px 0;gap:6px}
-  /* Spin & Leaderboard */
-  .wheel-wrap{position:relative;width:220px;height:220px;margin:6px auto;display:flex;align-items:center;justify-content:center}
-  .wheel-pointer{position:absolute;top:-8px;z-index:5;font-size:26px}
-  #spinCanvas{width:210px;height:210px;border-radius:50%;border:5px solid #fbbf24;box-shadow:0 0 30px rgba(251,191,36,0.5);transition:transform 4.2s cubic-bezier(0.12,0.85,0.15,1)}
-  .lb-row{width:100%;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.05);padding:8px 11px;border-radius:11px;margin-bottom:6px;border:1px solid rgba(255,255,255,0.07)}
-  .lb-row.me{background:rgba(251,191,36,0.18);border-color:#fbbf24}
-  .lb-rank{font-weight:900;font-size:13px;color:#fbbf24;width:26px}
-  .lb-name{flex:1;font-weight:700;font-size:12px;text-align:left;padding-left:6px}
-  .lb-score{font-weight:900;color:#4ade80;font-size:12px}
-  .ref-link-box{background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:9px;width:100%;margin-bottom:8px;text-align:left}
-  .ref-link-box code{display:block;font-size:10px;color:#38bdf8;word-break:break-all;background:rgba(0,0,0,0.4);padding:5px;border-radius:6px;margin:4px 0 6px}
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { background: radial-gradient(circle at top, #1e1b4b 0%, #070a12 100%); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; transition: transform 0.05s; }
+  body.shake { transform: translate(3px, 3px); }
+
+  /* Header */
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.06); gap: 6px; }
+  .user-info { display: flex; align-items: center; gap: 7px; min-width: 0; cursor: pointer; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #b45309); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 15px; border: 2px solid #fde047; flex-shrink: 0; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-text { min-width: 0; }
+  .user-name { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
+  .rank-badge { font-size: 10px; color: #fbbf24; background: rgba(251,191,36,0.15); padding: 1px 6px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.3); display: inline-block; }
+  .level-pill { background: rgba(255,255,255,0.1); padding: 5px 9px; border-radius: 14px; font-size: 11px; font-weight: bold; color: #fde047; border: 1px solid rgba(253,224,71,0.3); white-space: nowrap; }
+
+  /* Top Quick Bar */
+  .top-quick-bar { display: flex; justify-content: space-around; align-items: center; padding: 6px 8px; background: rgba(15,23,42,0.85); border-bottom: 1px solid rgba(255,255,255,0.08); gap: 5px; }
+  .top-q-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 2px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #cbd5e1; font-size: 10px; font-weight: 700; cursor: pointer; }
+  .top-q-btn .icon { font-size: 16px; margin-bottom: 1px; }
+  .top-q-btn.active-top { background: rgba(251,191,36,0.22); border-color: #fbbf24; color: #fde047; box-shadow: 0 0 10px rgba(251,191,36,0.25); }
+
+  .view-container { flex: 1; overflow-y: auto; padding: 8px 10px 16px; display: flex; flex-direction: column; align-items: center; }
+  .view { display: none; width: 100%; flex-direction: column; align-items: center; }
+  .view.active { display: flex; }
+
+  /* Tap */
+  .balance-section { text-align: center; margin-top: 2px; }
+  .balance-label { font-size: 11px; color: #94a3b8; letter-spacing: 1px; }
+  .balance-amount { font-size: 40px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 22px rgba(251,191,36,0.5); display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .coin-mini { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef08a, #d97706); display: inline-flex; align-items: center; justify-content: center; color: #451a03; font-weight: 900; font-size: 17px; box-shadow: 0 0 12px #f59e0b; }
+  .combo-bar-wrap { width: 100%; display: flex; justify-content: space-between; align-items: center; margin: 6px 0; padding: 7px 11px; background: rgba(255,255,255,0.06); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+  .combo-txt { font-size: 12px; font-weight: 800; color: #38bdf8; }
+  .passive-collect-btn { background: linear-gradient(135deg,#4ade80,#16a34a); color:#000; border:none; padding:6px 11px; border-radius:9px; font-size: 11px; font-weight:900; cursor:pointer; }
+  .tap-area { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 245px; }
+  .tap-coin { width: min(68vw, 255px); height: min(68vw, 255px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 50%, #92400e 100%); border: 8px solid #fef9c3; box-shadow: 0 0 60px rgba(245,158,11,0.85), inset 0 0 30px rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 86px; font-weight: 900; color: #451a03; cursor: pointer; transition: transform 0.05s ease; animation: pulseGlow 2s infinite alternate; }
+  .tap-coin:active { transform: scale(0.88); }
+  @keyframes pulseGlow { from { box-shadow: 0 0 45px rgba(245,158,11,0.6), inset 0 0 25px rgba(255,255,255,0.5); } to { box-shadow: 0 0 75px rgba(251,191,36,0.95), inset 0 0 35px rgba(255,255,255,0.7); } }
+  .floating-num { position: absolute; font-size: 30px; font-weight: 900; color: #fef08a; pointer-events: none; animation: floatUp 0.75s ease-out forwards; text-shadow: 0 2px 10px #000; z-index: 10; }
+  .floating-crit { position: absolute; font-size: 40px; font-weight: 900; color: #f43f5e; pointer-events: none; animation: floatUp 0.9s ease-out forwards; text-shadow: 0 0 15px #fde047; z-index: 12; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.9); } 100% { opacity: 0; transform: translateY(-100px) scale(1.45); } }
+  .energy-wrap { width: 100%; background: rgba(255,255,255,0.07); border-radius: 14px; padding: 8px 12px; margin-top: 4px; border: 1px solid rgba(255,255,255,0.1); }
+  .energy-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; font-weight: 600; }
+  .energy-bar-bg { width: 100%; height: 7px; background: rgba(0,0,0,0.45); border-radius: 10px; overflow: hidden; }
+  .energy-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); border-radius: 10px; transition: width 0.2s; }
+
+  .section-title { width: 100%; font-size: 15px; font-weight: 800; color: #fbbf24; margin-bottom: 7px; text-align: left; }
+  .card { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 13px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+  .card-info h4 { font-size: 13px; margin-bottom: 2px; color: #fff; }
+  .card-info p { font-size: 11px; color: #94a3b8; }
+  .action-btn { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; }
+  .action-btn:disabled { background: #334155; color: #94a3b8; }
+  .action-btn.blue { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
+  .action-btn.green { background: linear-gradient(135deg, #4ade80, #16a34a); color: #000; }
+  .action-btn.red { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; }
+  .input-box { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 12px; margin-bottom: 6px; text-align: center; }
+
+  /* NFT */
+  .nft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .nft-card { background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95)); border: 2px solid rgba(251,191,36,0.35); border-radius: 15px; padding: 9px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .nft-card.legendary { border-color: #f43f5e; } .nft-card.epic { border-color: #a855f7; } .nft-card.mythic { border-color: #fbbf24; }
+  .nft-art { width: 58px; height: 58px; border-radius: 12px; background: radial-gradient(circle, #334155, #0f172a); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 4px; border: 1px solid rgba(255,255,255,0.15); }
+  .nft-name { font-size: 11px; font-weight: 800; color: #fde047; margin-bottom: 2px; }
+  .nft-rarity { font-size: 9px; padding: 2px 6px; border-radius: 7px; background: rgba(255,255,255,0.1); margin-bottom: 3px; }
+  .nft-inc { font-size: 10px; color: #4ade80; font-weight: 700; margin-bottom: 5px; }
+  .nft-card button { width: 100%; padding: 6px; font-size: 10px; }
+
+  /* PvP */
+  .pvp-arena { width: 100%; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 15px; padding: 11px; }
+  .pvp-scores { display: flex; justify-content: space-around; margin: 7px 0; }
+  .pvp-box { background: rgba(0,0,0,0.35); padding: 7px 16px; border-radius: 12px; min-width: 100px; }
+  .pvp-box span { display: block; font-size: 23px; font-weight: 900; color: #fde047; }
+  .pvp-btn { width: 100%; height: 82px; border-radius: 15px; background: radial-gradient(circle, #ef4444, #991b1b); border: 3px solid #fca5a5; color: #fff; font-size: 19px; font-weight: 900; margin-top: 7px; cursor: pointer; }
+  .pvp-btn:disabled { background: #334155; border-color: #475569; }
+
+  /* Trade */
+  canvas#tradeChart { width: 100%; height: 120px; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 7px; }
+  .hold-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: 100%; margin-bottom: 7px; }
+  .hold-btn { padding: 6px 2px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #e2e8f0; font-size: 10px; font-weight: 800; cursor: pointer; text-align: center; }
+  .hold-btn.active { background: linear-gradient(135deg,#fbbf24,#d97706); color: #000; border-color: #fde047; }
+  .hold-card { width: 100%; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.35); border-radius: 11px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+
+  /* Chat & Call */
+  .chat-box { width: 100%; height: 220px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 7px; }
+  .bubble { max-width: 82%; padding: 7px 10px; border-radius: 14px; font-size: 12px; line-height: 1.4; word-break: break-word; }
+  .bubble.me { align-self: flex-end; background: linear-gradient(135deg,#2563eb,#1d4ed8); color: #fff; }
+  .bubble.them { align-self: flex-start; background: rgba(255,255,255,0.12); color: #f1f5f9; }
+  .bubble img { max-width: 150px; border-radius: 8px; margin-top: 4px; display: block; }
+  .call-overlay { position: fixed; inset: 0; background: #000; z-index: 2000; display: none; flex-direction: column; justify-content: space-between; }
+  .call-overlay.active { display: flex; }
+  .remote-video { width: 100%; flex: 1; object-fit: cover; background: #000; }
+  .local-video { position: absolute; top: 14px; right: 14px; width: 105px; height: 145px; object-fit: cover; border-radius: 12px; border: 2px solid #fbbf24; background: #111; z-index: 2005; }
+  .call-controls { display: flex; justify-content: space-around; padding: 15px 10px; background: rgba(15,23,42,0.95); }
+  .call-ctrl-btn { width: 52px; height: 52px; border-radius: 50%; border: none; font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .call-ctrl-btn.end { background: #dc2626; }
+  .call-ctrl-btn.norm { background: #334155; }
+  .incoming-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2500; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .incoming-box { background: #1e293b; border: 2px solid #fbbf24; border-radius: 18px; padding: 20px; text-align: center; width: 100%; max-width: 320px; }
+
+  /* ================= TIKTOK STYLE SHORTS UI ================= */
+  .tt-top-tabs { display: flex; width: 100%; justify-content: center; align-items: center; gap: 16px; padding: 4px 0 8px; position: relative; }
+  .tt-tab { font-size: 13px; font-weight: 800; color: #94a3b8; cursor: pointer; position: relative; padding-bottom: 4px; }
+  .tt-tab.active { color: #fff; }
+  .tt-tab.active::after { content: ""; position: absolute; bottom: 0; left: 20%; width: 60%; height: 3px; background: #f43f5e; border-radius: 2px; }
+  .tt-search-row { display: flex; gap: 6px; width: 100%; margin-bottom: 8px; }
+  .tt-search-row input { flex: 1; padding: 8px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: #fff; font-size: 12px; }
+  .tt-feed { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .tt-card { position: relative; width: 100%; height: 440px; background: #000; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 8px 25px rgba(0,0,0,0.6); }
+  .tt-card video { width: 100%; height: 100%; object-fit: cover; }
+  .tt-top-overlay { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 5; pointer-events: none; }
+  .tt-pill { background: rgba(0,0,0,0.55); padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: 800; color: #fde047; pointer-events: auto; }
+  .tt-del-btn { background: rgba(220,38,38,0.85); border: none; color: #fff; padding: 4px 9px; border-radius: 10px; font-size: 10px; font-weight: 800; cursor: pointer; pointer-events: auto; }
+
+  /* Right Vertical Actions */
+  .tt-right-bar { position: absolute; right: 8px; bottom: 75px; display: flex; flex-direction: column; align-items: center; gap: 13px; z-index: 6; }
+  .tt-act-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px #000; cursor: pointer; }
+  .tt-act-icon { width: 38px; height: 38px; border-radius: 50%; background: rgba(15,23,42,0.65); border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 2px; backdrop-filter: blur(4px); }
+  .tt-act-icon.liked { background: rgba(244,63,94,0.85); border-color: #fda4af; }
+  .tt-avatar-wrap { position: relative; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #fff; background: #fbbf24; color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: visible; margin-bottom: 4px; }
+  .tt-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .tt-follow-plus { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); background: #f43f5e; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 8px; border: 1px solid #fff; white-space: nowrap; font-weight: 900; }
+  .tt-follow-plus.followed { background: #16a34a; }
+
+  /* Bottom Left Info */
+  .tt-bottom-left { position: absolute; left: 10px; bottom: 78px; max-width: 68%; z-index: 6; text-shadow: 0 1px 5px #000; }
+  .tt-author-line { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+  .tt-author-name { font-size: 14px; font-weight: 900; color: #fff; }
+  .tt-lvl-badge { font-size: 9px; background: linear-gradient(135deg,#fbbf24,#d97706); color: #000; padding: 1px 6px; border-radius: 8px; font-weight: 900; }
+  .tt-caption { font-size: 12px; color: #f1f5f9; line-height: 1.35; margin-bottom: 4px; }
+  .tt-hashtags { font-size: 12px; color: #38bdf8; font-weight: 800; margin-bottom: 5px; word-break: break-word; }
+  .tt-social-links { display: flex; gap: 5px; margin-top: 4px; }
+  .tt-soc-btn { padding: 2px 7px; border-radius: 8px; font-size: 10px; font-weight: 800; text-decoration: none; color: #fff; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25); }
+
+  /* Bottom Floating Stats Bar (like Screenshot 2 pink bar) */
+  .tt-stats-pink { position: absolute; bottom: 10px; left: 10px; right: 10px; background: linear-gradient(90deg, #f43f5e, #ec4899); border-radius: 12px; padding: 7px 12px; display: flex; justify-content: space-around; align-items: center; font-size: 12px; font-weight: 900; color: #fff; z-index: 6; box-shadow: 0 4px 15px rgba(244,63,94,0.45); }
+  .tt-stats-pink span { display: flex; align-items: center; gap: 4px; }
+
+  /* Comments Drawer inside card */
+  .tt-comments-sheet { position: absolute; inset: 0; background: rgba(2,6,23,0.94); z-index: 20; display: none; flex-direction: column; padding: 12px; }
+  .tt-comments-sheet.open { display: flex; }
+  .tt-comments-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .tt-comment-row { background: rgba(255,255,255,0.08); padding: 6px 9px; border-radius: 10px; font-size: 12px; }
+
+  /* Viewer Gift Box Popup */
+  .viewer-gift-bar { width: 100%; background: linear-gradient(135deg, rgba(251,191,36,0.18), rgba(236,72,153,0.18)); border: 1px solid #fbbf24; border-radius: 14px; padding: 9px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .viewer-gift-bar b { font-size: 12px; color: #fde047; }
+  .viewer-gift-bar span { font-size: 10px; color: #cbd5e1; display: block; }
+
+  /* Spin */
+  .wheel-wrap { position: relative; width: 220px; height: 220px; margin: 6px auto; display: flex; align-items: center; justify-content: center; }
+  .wheel-pointer { position: absolute; top: -8px; z-index: 5; font-size: 26px; }
+  #spinCanvas { width: 210px; height: 210px; border-radius: 50%; border: 5px solid #fbbf24; box-shadow: 0 0 30px rgba(251,191,36,0.5); transition: transform 4.2s cubic-bezier(0.12, 0.85, 0.15, 1); }
+
+  .lb-row { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 8px 11px; border-radius: 11px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.07); }
+  .lb-row.me { background: rgba(251,191,36,0.18); border-color: #fbbf24; }
+  .lb-rank { font-weight: 900; font-size: 13px; color: #fbbf24; width: 26px; }
+  .lb-name { flex: 1; font-weight: 700; font-size: 12px; text-align: left; padding-left: 6px; }
+  .lb-score { font-weight: 900; color: #4ade80; font-size: 12px; }
+
   /* Bottom Nav */
-  .bottom-nav{position:relative;display:flex;background:#0b1120;border-top:1px solid rgba(255,255,255,0.14);padding:6px 4px 8px;justify-content:space-around;align-items:flex-end;z-index:100}
-  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;border-radius:12px;color:#64748b;font-size:11px;font-weight:700;cursor:pointer}
-  .nav-item .icon{font-size:20px;margin-bottom:2px}
-  .nav-item.active{color:#fbbf24;background:rgba(251,191,36,0.14)}
-  .nav-item-center{position:relative;flex:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
-  .center-shorts-circle{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#f43f5e,#fbbf24 55%,#ec4899);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin-top:-32px;box-shadow:0 0 25px rgba(244,63,94,0.85)}
-  .center-shorts-label{margin-top:4px;font-size:11px;font-weight:900;color:#fde047}
-  .toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#fbbf24;color:#000;font-weight:800;padding:9px 16px;border-radius:25px;font-size:12px;z-index:999;opacity:0;pointer-events:none;transition:opacity 0.3s;max-width:92%;text-align:center}
-  .toast.show{opacity:1}
-  .mode-badge{font-size:10px;padding:4px 9px;border-radius:10px;margin-bottom:5px;display:inline-block;font-weight:800}
-  .mode-live{background:rgba(74,222,128,0.2);border:1px solid #4ade80;color:#86efac}
+  .bottom-nav { position: relative; display: flex; background: #0b1120; border-top: 1px solid rgba(255,255,255,0.14); padding: 6px 4px 8px; justify-content: space-around; align-items: flex-end; z-index: 100; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 2px; border-radius: 12px; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .nav-item .icon { font-size: 20px; margin-bottom: 2px; }
+  .nav-item.active { color: #fbbf24; background: rgba(251,191,36,0.14); }
+  .nav-item-center { position: relative; flex: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .center-shorts-circle { width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(135deg, #f43f5e, #fbbf24 55%, #ec4899); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-top: -32px; box-shadow: 0 0 25px rgba(244,63,94,0.85), 0 0 40px rgba(251,191,36,0.55); animation: shortsPulse 1.8s infinite alternate; }
+  .nav-item-center:active .center-shorts-circle { transform: scale(0.92); }
+  .center-shorts-label { margin-top: 4px; font-size: 11px; font-weight: 900; color: #fde047; text-shadow: 0 0 8px rgba(251,191,36,0.8); }
+  @keyframes shortsPulse { from { transform: translateY(-2px) scale(1); box-shadow: 0 0 18px rgba(244,63,94,0.7); } to { transform: translateY(-5px) scale(1.05); box-shadow: 0 0 32px rgba(251,191,36,0.95), 0 0 45px rgba(244,63,94,0.65); } }
+
+  .toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: #fbbf24; color: #000; font-weight: 800; padding: 9px 16px; border-radius: 25px; font-size: 12px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s; max-width: 92%; text-align: center; }
+  .toast.show { opacity: 1; }
+  .mode-badge { font-size: 10px; padding: 4px 9px; border-radius: 10px; margin-bottom: 5px; display: inline-block; font-weight: 800; }
+  .mode-live { background: rgba(74,222,128,0.2); border: 1px solid #4ade80; color: #86efac; }
 </style>
 </head>
 <body>
   <div class="toast" id="toast">Saved!</div>
 
-  <!-- Incoming Call -->
+  <!-- Incoming Call Prompt -->
   <div class="incoming-modal" id="incomingModal">
     <div class="incoming-box">
-      <div style="font-size:44px;margin-bottom:8px" id="incomingIcon">📹</div>
-      <h3 style="color:#fbbf24;margin-bottom:6px" id="incomingTitle">Incoming Call...</h3>
-      <p style="font-size:12px;color:#cbd5e1;margin-bottom:16px" id="incomingPeerTxt">دوست کال کر رہے ہیں</p>
-      <div style="display:flex;gap:10px">
-        <button class="action-btn red" style="flex:1;padding:12px" onclick="rejectIncomingCall()">❌ Reject</button>
-        <button class="action-btn green" style="flex:1;padding:12px" onclick="acceptIncomingCall()">✅ Accept</button>
+      <div style="font-size:44px; margin-bottom:8px;" id="incomingIcon">📹</div>
+      <h3 style="color:#fbbf24; margin-bottom:6px;" id="incomingTitle">Incoming Call...</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-bottom:16px;" id="incomingPeerTxt">دوست کال کر رہے ہیں</p>
+      <div style="display:flex; gap:10px;">
+        <button class="action-btn red" style="flex:1; padding:12px;" onclick="rejectIncomingCall()">❌ Reject</button>
+        <button class="action-btn green" style="flex:1; padding:12px;" onclick="acceptIncomingCall()">✅ Accept</button>
       </div>
     </div>
   </div>
 
-  <!-- Call Overlay -->
+  <!-- Full Screen HD Call Overlay -->
   <div class="call-overlay" id="callOverlay">
     <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
     <video id="localVideo" class="local-video" autoplay playsinline muted></video>
-    <div style="position:absolute;top:16px;left:16px;background:rgba(0,0,0,0.65);padding:6px 12px;border-radius:14px;font-size:12px;font-weight:800;color:#4ade80" id="callTimerTxt">🔴 LIVE 00:00</div>
+    <div style="position:absolute; top:16px; left:16px; background:rgba(0,0,0,0.65); padding:6px 12px; border-radius:14px; font-size:12px; font-weight:800; color:#4ade80;" id="callTimerTxt">🔴 LIVE 00:00</div>
     <div class="call-controls">
       <button class="call-ctrl-btn norm" onclick="toggleMic()">🎤</button>
       <button class="call-ctrl-btn norm" onclick="toggleCam()">📷</button>
@@ -198,118 +213,18 @@
     </div>
   </div>
 
-  <!-- TAP UPGRADES POPUP -->
-  <div class="modal-overlay" id="tapUpgradesPopup" onclick="if(event.target===this) closeTapUpgrades()">
-    <div class="modal-sheet">
-      <div class="popup-handle"></div>
-      <div class="popup-header">
-        <h3>⚡ Tap Upgrades (Tap Power, Max Energy, Recharge)</h3>
-        <button class="action-btn red" style="padding:5px 10px" onclick="closeTapUpgrades()">✖ Close</button>
-      </div>
-      <div class="card">
-        <div class="card-info">
-          <h4>⚡ Tap Power (+1 per tap)</h4>
-          <p>موجودہ ٹیپ پاور: <b style="color:#fde047" id="popTapPowerTxt">1</b></p>
-        </div>
-        <button class="action-btn" id="btnUpgradeTap" onclick="upgradeTap()">Cost: 500</button>
-      </div>
-      <div class="card">
-        <div class="card-info">
-          <h4>🔋 Max Energy Limit (+500)</h4>
-          <p>موجودہ انرجی: <b style="color:#38bdf8" id="popMaxEnergyTxt">3000</b></p>
-        </div>
-        <button class="action-btn blue" id="btnUpgradeEnergy" onclick="upgradeEnergy()">Cost: 1000</button>
-      </div>
-      <div class="card">
-        <div class="card-info">
-          <h4>♻️ Recharge Speed (+1/sec)</h4>
-          <p>موجودہ رفتار: <b style="color:#4ade80" id="popRechargeTxt">2/s</b></p>
-        </div>
-        <button class="action-btn green" id="btnUpgradeRecharge" onclick="upgradeRecharge()">Cost: 1500</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SHORTS POPUP -->
-  <div class="modal-overlay" id="shortsPopupOverlay" onclick="if(event.target===this) closeShortsPopup()">
-    <div class="modal-sheet">
-      <div class="popup-handle"></div>
-      <div class="popup-header">
-        <h3>⚙️ Shorts Menu, Upload & Gifts</h3>
-        <button class="action-btn red" style="padding:5px 10px" onclick="closeShortsPopup()">✖ Close</button>
-      </div>
-      <div style="background:linear-gradient(135deg,rgba(251,191,36,0.18),rgba(236,72,153,0.18));border:1px solid #fbbf24;border-radius:13px;padding:9px 11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <b style="font-size:12px;color:#fde047">🎁 Viewer Gift Box: +100 GND</b>
-          <span style="font-size:10px;color:#cbd5e1;display:block">ہر 5 منٹ بعد گفٹ کلیم کریں!</span>
-        </div>
-        <button class="action-btn" style="padding:7px 11px" onclick="claimViewerGift()">Claim Gift</button>
-      </div>
-      <div class="card" style="padding:8px 10px;margin-bottom:8px;justify-content:space-between">
-        <span style="font-size:11px;color:#94a3b8">👥 فالوورز: <b style="color:#38bdf8" id="myFollowersTxt">0</b></span>
-        <span style="font-size:11px;color:#94a3b8">👑 Level: <b style="color:#fbbf24" id="creatorLevelTxt">Lvl 1</b></span>
-        <span style="font-size:11px;color:#4ade80">⚡ Multiplier: <b id="creatorMultTxt">x1.0</b></span>
-      </div>
-      <input type="text" class="input-box" id="ttSearchInput" placeholder="🔍 ہیش ٹیگ یا عنوان تلاش کریں (#Viral)..." oninput="renderShortsFeed()">
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <h4 style="color:#fbbf24;font-size:13px;margin-bottom:5px">📤 نیا Short Video اپلوڈ کریں</h4>
-        <input type="text" class="input-box" id="shortTitleInput" placeholder="ویڈیو کا عنوان لکھیں (مثلاً: Boss Entry 🔥)">
-        <input type="text" class="input-box" id="shortTagsInput" placeholder="ہیش ٹیگز لکھیں (#GondalCoin #Viral #Shorts)">
-        <button class="action-btn green" style="width:100%;padding:10px" onclick="document.getElementById('shortVideoInput').click()">🎬 ویڈیو منتخب کریں اور اپلوڈ کریں</button>
-        <input type="file" id="shortVideoInput" accept="video/*" style="display:none" onchange="uploadShortVideo(event)">
-      </div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <h4 style="color:#fbbf24;font-size:13px;margin-bottom:6px">🎬 My Uploaded Shorts (ڈیلیٹ کریں)</h4>
-        <div id="myVideosList" style="width:100%;font-size:12px">کوئی ویڈیو اپلوڈ نہیں کی...</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- NFT CATEGORY & 1050+ CARDS BROWSER POPUP -->
-  <div class="modal-overlay" id="nftCategoryPopup" onclick="if(event.target===this) closeNftCategoryPopup()">
-    <div class="modal-sheet">
-      <div class="popup-handle"></div>
-      <div class="popup-header">
-        <h3>🎛️ NFT Categories & 1050+ Cards Browser</h3>
-        <button class="action-btn red" style="padding:5px 10px" onclick="closeNftCategoryPopup()">✖ Close</button>
-      </div>
-      <p style="font-size:11px;color:#cbd5e1;margin-bottom:8px">ہر کیٹیگری میں سینکڑوں منفرد کارڈز ہیں۔ کیٹیگری منتخب کریں یا کارڈ نمبر/پیج پر جائیں:</p>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <div style="font-size:12px;color:#fde047;font-weight:800;margin-bottom:5px">🥉 Bronze (Cards 1 - 300) • Price: 500 - 5,000 GND</div>
-        <div style="font-size:10px;color:#94a3b8">کل 300 کارڈز — ابتدائی پسیو انکم کے لیے بہترین</div>
-        <button class="action-btn" style="margin-top:6px" onclick="selectNftCat('bronze');closeNftCategoryPopup()">Open Bronze Category</button>
-      </div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <div style="font-size:12px;color:#fff;font-weight:800;margin-bottom:5px">🥈 Silver (Cards 301 - 600) • Price: 5,000 - 25,000 GND</div>
-        <div style="font-size:10px;color:#94a3b8">کل 300 کارڈز — درمیانی پسیو انکم</div>
-        <button class="action-btn blue" style="margin-top:6px" onclick="selectNftCat('silver');closeNftCategoryPopup()">Open Silver Category</button>
-      </div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <div style="font-size:12px;color:#fbbf24;font-weight:800;margin-bottom:5px">🥇 Gold (Cards 601 - 850) • Price: 25,000 - 150,000 GND</div>
-        <div style="font-size:10px;color:#94a3b8">کل 250 کارڈز — اعلیٰ پسیو انکم</div>
-        <button class="action-btn green" style="margin-top:6px" onclick="selectNftCat('gold');closeNftCategoryPopup()">Open Gold Category</button>
-      </div>
-      <div class="card" style="flex-direction:column;align-items:stretch;border-color:#38bdf8">
-        <div style="font-size:12px;color:#38bdf8;font-weight:800;margin-bottom:5px">💎 Diamond (Cards 851 - 1050) • Price: 150,000 - 5,000,000 GND</div>
-        <div style="font-size:10px;color:#94a3b8">کل 200 سپر مہنگے اور شاہی کارڈز — سب سے زیادہ منافع</div>
-        <button class="action-btn red" style="margin-top:6px" onclick="selectNftCat('diamond');closeNftCategoryPopup()">Open Diamond Category</button>
-      </div>
-      <div class="card" style="flex-direction:column;align-items:stretch;margin-top:6px">
-        <div style="font-size:12px;color:#4ade80;font-weight:800;margin-bottom:5px">📊 آپ کے Minted کارڈز کا خلاصہ</div>
-        <div id="nftOwnedSummary" style="font-size:11px;color:#cbd5e1">ابھی کوئی کارڈ نہیں منٹ کیا</div>
-      </div>
-    </div>
-  </div>
-
-  <div id="openTelegramBanner" style="display:none;width:100%;padding:6px 10px 0">
-    <button class="action-btn blue" style="width:100%;padding:9px;font-size:12px;font-weight:900" onclick="openTelegramApp()">✈️ Telegram ایپ میں کھولیں (اصل اکاؤنٹ سے جوڑیں)</button>
+  <!-- Browser -> Telegram Button -->
+  <div id="openTelegramBanner" style="display:none; width:100%; padding:6px 10px 0;">
+    <button class="action-btn blue" style="width:100%; padding:9px; font-size:12px; font-weight:900;" onclick="openTelegramApp()">
+      ✈️ Telegram ایپ میں کھولیں (اصل اکاؤنٹ سے جوڑیں)
+    </button>
   </div>
 
   <!-- Header -->
   <div class="header">
-    <div class="user-info" onclick="switchTab('account',document.getElementById('q-account'),true)">
+    <div class="user-info" onclick="switchTab('account', document.getElementById('q-account'), true)">
       <div class="avatar" id="avatar">G</div>
-      <div>
+      <div class="user-text">
         <div class="user-name" id="userName">Gondal</div>
         <div class="rank-badge" id="rankBadge">🥈 Silver</div>
       </div>
@@ -317,13 +232,13 @@
     <div class="level-pill" id="levelPill">⚡ L5 • 0/25000</div>
   </div>
 
-  <!-- Top Quick Bar -->
+  <!-- Top Quick Bar: 5 secondary options -->
   <div class="top-quick-bar">
-    <div class="top-q-btn" id="q-spin" onclick="switchTab('spin',this,true)"><span class="icon">🎡</span>Spin</div>
-    <div class="top-q-btn" id="q-chat" onclick="switchTab('chat',this,true)"><span class="icon">💬</span>Chat/Call</div>
-    <div class="top-q-btn" id="q-rank" onclick="switchTab('rank',this,true)"><span class="icon">🏆</span>Rank</div>
-    <div class="top-q-btn" id="q-tasks" onclick="switchTab('tasks',this,true)"><span class="icon">🎯</span>Share</div>
-    <div class="top-q-btn" id="q-account" onclick="switchTab('account',this,true)"><span class="icon">👤</span>Profile</div>
+    <div class="top-q-btn" id="q-spin" onclick="switchTab('spin', this, true)"><span class="icon">🎡</span>Spin</div>
+    <div class="top-q-btn" id="q-chat" onclick="switchTab('chat', this, true)"><span class="icon">💬</span>Chat/Call</div>
+    <div class="top-q-btn" id="q-rank" onclick="switchTab('rank', this, true)"><span class="icon">🏆</span>Rank</div>
+    <div class="top-q-btn" id="q-tasks" onclick="switchTab('tasks', this, true)"><span class="icon">🎯</span>Share</div>
+    <div class="top-q-btn" id="q-account" onclick="switchTab('account', this, true)"><span class="icon">👤</span>Profile</div>
   </div>
 
   <div class="view-container">
@@ -335,7 +250,6 @@
       </div>
       <div class="combo-bar-wrap">
         <div class="combo-txt" id="comboTxt">🔥 Combo: x1 (0)</div>
-        <button class="action-btn" style="padding:6px 10px" onclick="openTapUpgrades()">⚡ Upgrades Popup</button>
         <button class="passive-collect-btn" id="collectBtn" onclick="collectPassive()">💎 Collect: 0</button>
       </div>
       <div class="tap-area" id="tapArea"><div class="tap-coin" id="tapCoin">G</div></div>
@@ -348,72 +262,78 @@
       </div>
     </div>
 
-    <!-- 2. SHORTS -->
+    <!-- 2. SHORTS (TikTok Style) -->
     <div class="view" id="view-shorts">
-      <div class="tt-header-clean">
-        <div class="tt-tabs-left">
-          <div class="tt-tab active" id="tab-foryou" onclick="setShortsFilter('foryou',this)">For You</div>
-          <div class="tt-tab" id="tab-following" onclick="setShortsFilter('following',this)">Following</div>
-          <div class="tt-tab" id="tab-friends" onclick="setShortsFilter('friends',this)">My Videos</div>
-        </div>
-        <div class="tt-right-controls">
-          <div class="tt-icon-pill" onclick="openShortsPopup()">🔍</div>
-          <button class="tt-menu-btn" onclick="openShortsPopup()">📤 Upload / Menu</button>
-        </div>
+      <div class="tt-top-tabs">
+        <div class="tt-tab active" id="tab-foryou" onclick="setShortsFilter('foryou', this)">For You</div>
+        <div class="tt-tab" id="tab-following" onclick="setShortsFilter('following', this)">Following</div>
+        <div class="tt-tab" id="tab-friends" onclick="setShortsFilter('friends', this)">My Videos</div>
       </div>
-      <div class="tt-side-float">
-        <div class="tt-side-btn" onclick="openShortsPopup()">🎁<small>Gift</small></div>
-        <div class="tt-side-btn" onclick="document.getElementById('shortVideoInput').click()">📤<small>Post</small></div>
+
+      <div class="tt-search-row">
+        <input type="text" id="ttSearchInput" placeholder="🔍 ہیش ٹیگ یا عنوان تلاش کریں (#Viral)..." oninput="renderShortsFeed()">
+        <button class="action-btn green" style="padding:8px 12px;" onclick="document.getElementById('shortVideoInput').click()">📤 Upload</button>
+        <input type="file" id="shortVideoInput" accept="video/*" style="display:none;" onchange="uploadShortVideo(event)">
       </div>
+
+      <!-- Viewer Gift & Upload Inputs -->
+      <div class="viewer-gift-bar">
+        <div>
+          <b>🎁 Viewer Gift Box: +100 GND</b>
+          <span>ویڈیو دیکھنے اور لائک کرنے پر گفٹس کمائیں!</span>
+        </div>
+        <button class="action-btn" style="padding:7px 11px;" onclick="claimViewerGift()">Claim Gift</button>
+      </div>
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:11px; color:#94a3b8;">👥 فالوورز: <b style="color:#38bdf8;" id="myFollowersTxt">0</b></span>
+          <span style="font-size:11px; color:#94a3b8;">👑 Creator Level: <b style="color:#fbbf24;" id="creatorLevelTxt">Lvl 1</b></span>
+          <span style="font-size:11px; color:#4ade80;">⚡ Reward: <b id="creatorMultTxt">x1.0</b></span>
+        </div>
+        <input type="text" class="input-box" id="shortTitleInput" placeholder="ویڈیو کا عنوان لکھیں (مثلاً: Boss Entry 🔥)">
+        <input type="text" class="input-box" id="shortTagsInput" placeholder="ہیش ٹیگز لکھیں (#GondalCoin #Viral #Shorts)">
+      </div>
+
       <div class="tt-feed" id="shortsFeed"></div>
     </div>
 
-    <!-- 3. NFT MARKET (1050+ CARDS, CATEGORIES) -->
+    <!-- 3. NFT MARKET -->
     <div class="view" id="view-nft">
-      <div class="section-title">💎 NFT Marketplace (1050+ Cards) & Passive Mining</div>
-      <div class="card" style="padding:8px 11px;justify-content:space-between">
+      <div class="section-title">💎 NFT Marketplace (12 Cards) & Passive Mining</div>
+      <div class="card" style="padding:8px 11px;">
         <div class="card-info">
-          <h4>💰 کل پسیو انکم: <span id="totalPassiveTxt" style="color:#4ade80">0 GND/hr</span></h4>
-          <p>مائنٹ شدہ کارڈز: <b id="mintedCountTxt" style="color:#fde047">0</b> / 1050</p>
+          <h4>⚡ Tap Power: <span id="currTapPwr">1</span></h4>
+          <p>کل پسیو انکم: <b id="totalPassiveTxt" style="color:#4ade80;">0 GND/hr</b></p>
         </div>
-        <button class="action-btn blue" style="padding:8px 11px" onclick="openNftCategoryPopup()">🎛️ Categories Popup</button>
+        <button class="action-btn" id="btnUpgradeTap" onclick="upgradeTap()">Tap +1</button>
       </div>
-
-      <div class="cat-pills" id="nftCatPills">
-        <div class="cat-pill active-bronze" id="pill-bronze" onclick="selectNftCat('bronze')">🥉 Bronze<br><small>1-300</small></div>
-        <div class="cat-pill" id="pill-silver" onclick="selectNftCat('silver')">🥈 Silver<br><small>301-600</small></div>
-        <div class="cat-pill" id="pill-gold" onclick="selectNftCat('gold')">🥇 Gold<br><small>601-850</small></div>
-        <div class="cat-pill" id="pill-diamond" onclick="selectNftCat('diamond')">💎 Diamond<br><small>851-1050</small></div>
-      </div>
-
-      <div class="pager-row">
-        <button class="action-btn blue" id="nftPrevBtn" onclick="changeNftPage(-1)">⬅️ Prev Page</button>
-        <span id="nftPageTxt" style="font-size:11px;font-weight:800;color:#fde047">Page 1 • Cards 1-12</span>
-        <button class="action-btn blue" id="nftNextBtn" onclick="changeNftPage(1)">Next Page ➡️</button>
-      </div>
-
       <div class="nft-grid" id="nftGrid"></div>
+      <div class="card" style="margin-top:8px;">
+        <div class="card-info"><h4>🔋 Max Energy Limit (+500)</h4><p>مزید ٹیپ کرنے کے لیے انرجی بڑھائیں</p></div>
+        <button class="action-btn blue" id="btnUpgradeEnergy" onclick="upgradeEnergy()">Cost: 1000</button>
+      </div>
     </div>
 
-    <!-- 4. PVP -->
+    <!-- 4. PVP 2.5 MINUTES -->
     <div class="view" id="view-pvp">
       <div class="section-title">⚔️ PvP Arena - 2.5 Minutes (02:30)</div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
+      <div class="card" style="flex-direction:column; align-items:stretch;">
         <input type="text" class="input-box" id="pvpRoomInput" placeholder="Room Code (e.g. 1234)" maxlength="10">
-        <div style="display:flex;gap:6px">
-          <button class="action-btn blue" style="flex:1" onclick="hostPvP()">🏠 Host</button>
-          <button class="action-btn green" style="flex:1" onclick="joinPvP()">🔗 Join</button>
-          <button class="action-btn" style="flex:1" onclick="startBotPvP()">🤖 AI Bot</button>
+        <div style="display:flex; gap:6px;">
+          <button class="action-btn blue" style="flex:1;" onclick="hostPvP()">🏠 Host</button>
+          <button class="action-btn green" style="flex:1;" onclick="joinPvP()">🔗 Join</button>
+          <button class="action-btn" style="flex:1;" onclick="startBotPvP()">🤖 AI Bot</button>
         </div>
       </div>
       <div class="pvp-arena">
-        <div id="pvpStatus" style="font-size:12px;font-weight:700;color:#fbbf24">ڈھائی منٹ (02:30) کا مقابلہ!</div>
+        <div id="pvpStatus" style="font-size:12px; font-weight:700; color:#fbbf24;">ڈھائی منٹ (02:30) کا مقابلہ!</div>
         <div class="pvp-scores">
           <div class="pvp-box">آپ<span id="pvpMyScore">0</span></div>
           <div class="pvp-box">مقابل<span id="pvpOppScore">0</span></div>
         </div>
-        <div id="pvpTimer" style="font-size:24px;font-weight:900;color:#38bdf8">⏱️ 02:30</div>
-        <div class="energy-bar-bg" style="margin:6px 0 8px"><div class="energy-bar-fill" id="pvpProgress" style="width:100%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></div></div>
+        <div id="pvpTimer" style="font-size:24px; font-weight:900; color:#38bdf8;">⏱️ 02:30</div>
+        <div class="energy-bar-bg" style="margin:6px 0 8px;"><div class="energy-bar-fill" id="pvpProgress" style="width:100%; background:linear-gradient(90deg,#38bdf8,#818cf8);"></div></div>
         <button class="pvp-btn" id="pvpTapBtn" disabled onclick="pvpTap()">ٹیپ کریں!</button>
       </div>
     </div>
@@ -422,61 +342,65 @@
     <div class="view" id="view-trade">
       <div class="section-title">📈 Global GND/TON Trading & Hold</div>
       <canvas id="tradeChart" width="340" height="120"></canvas>
-      <div class="card" style="justify-content:space-around;padding:7px">
-        <div style="text-align:center"><div style="font-size:10px;color:#94a3b8">GND Price</div><div style="font-size:14px;font-weight:900;color:#fbbf24" id="gndPriceTxt">$0.0030</div></div>
-        <div style="text-align:center"><div style="font-size:10px;color:#94a3b8">24h Change</div><div style="font-size:12px;font-weight:800;color:#4ade80" id="gndChangeTxt">+2.4%</div></div>
-        <div style="text-align:center"><div style="font-size:10px;color:#94a3b8">TON Balance</div><div style="font-size:13px;font-weight:900;color:#38bdf8" id="tonBalTxt">727.61</div></div>
+      <div class="card" style="justify-content:space-around; padding:7px;">
+        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">GND Price</div><div style="font-size:14px;font-weight:900;color:#fbbf24;" id="gndPriceTxt">$0.0030</div></div>
+        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">24h Change</div><div style="font-size:12px;font-weight:800;color:#4ade80;" id="gndChangeTxt">+2.4%</div></div>
+        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">TON Balance</div><div style="font-size:13px;font-weight:900;color:#38bdf8;" id="tonBalTxt">727.61</div></div>
       </div>
-      <div class="card" style="flex-direction:column;align-items:stretch;border-color:#38bdf8">
-        <h4 style="color:#38bdf8;font-size:13px;margin-bottom:4px">⏳ 1m to 15m Hold Contract</h4>
+
+      <div class="card" style="flex-direction:column; align-items:stretch; border-color:#38bdf8;">
+        <h4 style="color:#38bdf8; font-size:13px; margin-bottom:4px;">⏳ 1m to 15m Hold Contract</h4>
         <input type="number" class="input-box" id="holdAmountInput" placeholder="GND Amount (e.g. 1000)">
         <div class="hold-grid">
-          <div class="hold-btn active" onclick="selectHold(1,1.15,this)">1m<br>1.15x</div>
-          <div class="hold-btn" onclick="selectHold(3,1.35,this)">3m<br>1.35x</div>
-          <div class="hold-btn" onclick="selectHold(5,1.6,this)">5m<br>1.6x</div>
-          <div class="hold-btn" onclick="selectHold(10,2.1,this)">10m<br>2.1x</div>
-          <div class="hold-btn" onclick="selectHold(15,3.0,this)">15m<br>3.0x</div>
+          <div class="hold-btn active" onclick="selectHold(1, 1.15, this)">1m<br>1.15x</div>
+          <div class="hold-btn" onclick="selectHold(3, 1.35, this)">3m<br>1.35x</div>
+          <div class="hold-btn" onclick="selectHold(5, 1.6, this)">5m<br>1.6x</div>
+          <div class="hold-btn" onclick="selectHold(10, 2.1, this)">10m<br>2.1x</div>
+          <div class="hold-btn" onclick="selectHold(15, 3.0, this)">15m<br>3.0x</div>
         </div>
-        <button class="action-btn green" style="width:100%;padding:10px" onclick="startHoldContract()">🚀 Start Hold & Earn Profit</button>
+        <button class="action-btn green" style="width:100%; padding:10px;" onclick="startHoldContract()">🚀 Start Hold & Earn Profit</button>
       </div>
-      <div id="activeHoldsWrap" style="width:100%;margin-bottom:7px"></div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
+      <div id="activeHoldsWrap" style="width:100%; margin-bottom:7px;"></div>
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
         <input type="number" class="input-box" id="tradeAmountInput" placeholder="Amount GND (e.g. 500)">
-        <div style="display:flex;gap:8px">
-          <button class="action-btn green" style="flex:1;padding:10px" onclick="tradeGND('buy')">🟢 Buy GND</button>
-          <button class="action-btn red" style="flex:1;padding:10px" onclick="tradeGND('sell')">🔴 Sell GND</button>
+        <div style="display:flex; gap:8px;">
+          <button class="action-btn green" style="flex:1; padding:10px;" onclick="tradeGND('buy')">🟢 Buy GND</button>
+          <button class="action-btn red" style="flex:1; padding:10px;" onclick="tradeGND('sell')">🔴 Sell GND</button>
         </div>
       </div>
     </div>
 
-    <!-- 6. CHAT & CALL -->
+    <!-- 6. CHAT & HD CALL -->
     <div class="view" id="view-chat">
       <div class="section-title">💬 Bubble Chat & HD Video/Audio Call</div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-          <span style="font-size:11px;color:#94a3b8">آپ کی Chat ID:</span>
-          <b id="myChatIdTxt" style="color:#fbbf24;font-size:12px">GND-XXXX</b>
-          <button class="action-btn blue" style="padding:4px 8px;font-size:10px" onclick="copyMyChatId()">📋 Copy</button>
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <span style="font-size:11px; color:#94a3b8;">آپ کی Chat ID:</span>
+          <b id="myChatIdTxt" style="color:#fbbf24; font-size:12px;">GND-XXXX</b>
+          <button class="action-btn blue" style="padding:4px 8px; font-size:10px;" onclick="copyMyChatId()">📋 Copy</button>
         </div>
-        <div style="display:flex;gap:5px">
-          <input type="text" class="input-box" id="targetChatIdInput" placeholder="دوست کی ID / Room Code" style="margin-bottom:0">
-          <button class="action-btn green" style="padding:8px 11px" onclick="connectChat()">🔗 Connect</button>
+        <div style="display:flex; gap:5px;">
+          <input type="text" class="input-box" id="targetChatIdInput" placeholder="دوست کی ID / Room Code" style="margin-bottom:0;">
+          <button class="action-btn green" style="padding:8px 11px;" onclick="connectChat()">🔗 Connect</button>
         </div>
-        <div id="chatConnStatus" style="font-size:11px;color:#38bdf8;text-align:center;margin-top:5px">دوست کی ID ڈال کر Connect کریں</div>
+        <div id="chatConnStatus" style="font-size:11px; color:#38bdf8; text-align:center; margin-top:5px;">دوست کی ID ڈال کر Connect کریں</div>
       </div>
+
       <div class="chat-box" id="chatBox">
         <div class="bubble them">👋 السلام علیکم! یہ Gondal Coin کا P2P چیٹ ہے۔ ID جوڑیں اور بات چیت، تصویر یا HD کال شروع کریں!</div>
       </div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <div style="display:flex;gap:6px;margin-bottom:6px">
-          <button class="action-btn green" style="flex:1;padding:10px" onclick="startAudioCall()">🎙️ Audio Call</button>
-          <button class="action-btn blue" style="flex:1;padding:10px" onclick="startVideoCall()">📹 HD Video Call</button>
-          <button class="action-btn" style="padding:10px 12px" onclick="document.getElementById('chatPhotoInput').click()">📷</button>
-          <input type="file" id="chatPhotoInput" accept="image/*" style="display:none" onchange="sendChatPhoto(event)">
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <button class="action-btn green" style="flex:1; padding:10px;" onclick="startAudioCall()">🎙️ Audio Call</button>
+          <button class="action-btn blue" style="flex:1; padding:10px;" onclick="startVideoCall()">📹 HD Video Call</button>
+          <button class="action-btn" style="padding:10px 12px;" onclick="document.getElementById('chatPhotoInput').click()">📷</button>
+          <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;" onchange="sendChatPhoto(event)">
         </div>
-        <div style="display:flex;gap:6px">
-          <input type="text" class="input-box" id="chatMsgInput" placeholder="بلبلہ میسج لکھیں..." style="margin-bottom:0">
-          <button class="action-btn green" style="padding:9px 14px" onclick="sendChatMsg()">📩</button>
+        <div style="display:flex; gap:6px;">
+          <input type="text" class="input-box" id="chatMsgInput" placeholder="بلبلہ میسج لکھیں..." style="margin-bottom:0;">
+          <button class="action-btn green" style="padding:9px 14px;" onclick="sendChatMsg()">📩</button>
         </div>
       </div>
     </div>
@@ -485,145 +409,129 @@
     <div class="view" id="view-spin">
       <div class="section-title">🎡 Daily Lucky Spin</div>
       <div class="wheel-wrap"><div class="wheel-pointer">▼</div><canvas id="spinCanvas" width="210" height="210"></canvas></div>
-      <div class="card" style="flex-direction:column;text-align:center">
-        <p id="spinStatus" style="font-size:12px;color:#cbd5e1;margin-bottom:8px">روزانہ ایک بار پہیہ گھمائیں!</p>
-        <button class="action-btn green" id="spinBtn" style="width:100%;padding:11px" onclick="spinWheel()">🎯 Spin Now</button>
+      <div class="card" style="flex-direction:column; text-align:center;">
+        <p id="spinStatus" style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">روزانہ ایک بار پہیہ گھمائیں!</p>
+        <button class="action-btn green" id="spinBtn" style="width:100%; padding:11px;" onclick="spinWheel()">🎯 Spin Now</button>
       </div>
     </div>
 
-    <!-- 8. TASKS / SHARE & REFERRAL -->
+    <!-- 8. TASKS -->
     <div class="view" id="view-tasks">
-      <div class="section-title">🎯 Share Links & Referral Levels</div>
-      <div class="card" style="flex-direction:column;align-items:stretch;border-color:#38bdf8;background:rgba(56,189,248,0.08)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <div>
-            <h4 style="color:#38bdf8;font-size:14px">👑 Referral Level: Lvl <span id="refLevelTxt">1</span></h4>
-            <p style="font-size:11px;color:#cbd5e1">کمیشن ریٹ: <b id="refRateTxt" style="color:#4ade80">5%</b> • دوست: <b id="refCountTxt" style="color:#fbbf24">0</b></p>
-          </div>
-          <div style="text-align:right">
-            <div style="font-size:10px;color:#94a3b8">Referral Profit Pool</div>
-            <div style="font-size:20px;font-weight:900;color:#fbbf24" id="refPoolTxt">0 GND</div>
-          </div>
-        </div>
-        <div class="energy-bar-bg" style="margin-bottom:8px"><div class="energy-bar-fill" id="refXpFill" style="width:10%;background:linear-gradient(90deg,#38bdf8,#4ade80)"></div></div>
-        <div style="display:flex;gap:6px">
-          <button class="action-btn green" style="flex:1;padding:10px" onclick="collectReferralProfit()">💰 Collect Profit</button>
-          <button class="action-btn" style="flex:1;padding:10px" onclick="simulateInviteeLevelUp()">📈 Test Level Up</button>
-        </div>
-      </div>
-      <div class="ref-link-box">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <b style="color:#fde047;font-size:12px">🌐 Website Link</b>
-          <div style="display:flex;gap:4px">
-            <button class="action-btn blue" style="padding:4px 8px;font-size:10px" onclick="copyWebsiteLink()">📋 Copy</button>
-            <button class="action-btn green" style="padding:4px 8px;font-size:10px" onclick="shareWebsiteLink()">📤 Share</button>
-          </div>
-        </div>
-        <code id="websiteRefLinkTxt">Loading...</code>
-      </div>
-      <div class="ref-link-box" style="border-color:rgba(251,191,36,0.45)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <b style="color:#fbbf24;font-size:12px">✈️ Telegram Bot Link</b>
-          <div style="display:flex;gap:4px">
-            <button class="action-btn blue" style="padding:4px 8px;font-size:10px" onclick="copyTelegramLink()">📋 Copy</button>
-            <button class="action-btn green" style="padding:4px 8px;font-size:10px" onclick="shareTelegramLink()">📤 Share</button>
-          </div>
-        </div>
-        <code id="telegramRefLinkTxt" style="color:#fde047">Loading...</code>
-      </div>
-      <div class="card" style="border-color:#fbbf24;background:rgba(251,191,36,0.1);flex-direction:column;align-items:stretch;text-align:center">
-        <h4 style="color:#fbbf24;font-size:15px;margin-bottom:4px">🚀 Daily Share Bonus (+25,000 GND!)</h4>
-        <button class="action-btn green" id="btnShareTask" style="padding:12px;font-size:13px" onclick="claimShareReward()">📤 Share & Claim +25,000 GND</button>
-      </div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <h4 style="color:#fbbf24;font-size:13px;margin-bottom:6px">👥 مدعو کردہ دوست اور ان کے لیول</h4>
-        <div id="referralsList" style="width:100%;font-size:12px">ابھی کوئی دوست مدعو نہیں کیا...</div>
+      <div class="section-title">🎯 Share & Earn BIG Reward</div>
+      <div class="card" style="border-color:#fbbf24; background:rgba(251,191,36,0.1); flex-direction:column; align-items:stretch; text-align:center;">
+        <div style="font-size:38px; margin-bottom:4px;">🚀</div>
+        <h4 style="color:#fbbf24; font-size:15px; margin-bottom:4px;">Share Gondal Coin (+25,000 GND!)</h4>
+        <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">گیم کو دوستوں میں شیئر کریں اور فوری 25,000 GND حاصل کریں!</p>
+        <button class="action-btn green" id="btnShareTask" style="padding:12px; font-size:13px;" onclick="claimShareReward()">📤 Share & Claim +25,000 GND</button>
       </div>
     </div>
 
     <!-- 9. RANK -->
     <div class="view" id="view-rank">
       <div class="section-title">🏆 Global Top Players</div>
-      <div id="leaderboardList" style="width:100%"></div>
+      <div id="leaderboardList" style="width:100%;"></div>
     </div>
 
-    <!-- 10. PROFILE -->
+    <!-- 10. PROFILE / ACCOUNT -->
     <div class="view" id="view-account">
-      <div class="section-title">👤 My Profile, Creator ID, Social Links & Security</div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <h4 style="color:#fbbf24;font-size:13px;margin-bottom:6px">🖼️ Profile Picture, Name & Social Media</h4>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-          <div class="avatar" id="profileBigAvatar" style="width:64px;height:64px;font-size:26px">G</div>
-          <div style="flex:1">
-            <button class="action-btn blue" style="width:100%;padding:9px" onclick="document.getElementById('profilePicInput').click()">📷 تصویر تبدیل کریں</button>
-            <input type="file" id="profilePicInput" accept="image/*" style="display:none" onchange="uploadProfilePic(event)">
+      <div class="section-title">👤 My Profile, Creator ID, Social Links & My Videos</div>
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:6px;">🖼️ Profile Picture, Name & Social Media</h4>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+          <div class="avatar" id="profileBigAvatar" style="width:64px; height:64px; font-size:26px;">G</div>
+          <div style="flex:1;">
+            <button class="action-btn blue" style="width:100%; padding:9px;" onclick="document.getElementById('profilePicInput').click()">📷 تصویر تبدیل کریں</button>
+            <input type="file" id="profilePicInput" accept="image/*" style="display:none;" onchange="uploadProfilePic(event)">
+            <div style="font-size:10px; color:#94a3b8; margin-top:4px; text-align:center;">گیم اور Shorts میں یہی تصویر نظر آئے گی</div>
           </div>
         </div>
         <input type="text" class="input-box" id="profileNameInput" placeholder="اپنا یوزر نیم / Display Name" maxlength="24">
         <input type="text" class="input-box" id="profileBioInput" placeholder="مختصر Bio لکھیں..." maxlength="70">
-        <input type="url" class="input-box" id="socialYtInput" placeholder="▶️ YouTube Link">
-        <input type="url" class="input-box" id="socialTtInput" placeholder="🎵 TikTok Link">
-        <input type="url" class="input-box" id="socialIgInput" placeholder="📸 Instagram Link">
-        <button class="action-btn green" style="padding:10px" onclick="saveProfileInfo()">💾 Profile & Social Links Save کریں</button>
-        <div style="font-size:11px;color:#4ade80;text-align:center;margin-top:6px" id="creatorXpStatus">👑 Creator Lvl 1 • XP: 0</div>
+        
+        <h4 style="color:#38bdf8; font-size:12px; margin:6px 0 4px; text-align:left;">🔗 اپنے سوشل میڈیا اکاؤنٹس کے لنکس (Profile پر نظر آئیں گے):</h4>
+        <input type="url" class="input-box" id="socialYtInput" placeholder="▶️ YouTube Channel Link (https://youtube.com/...)">
+        <input type="url" class="input-box" id="socialTtInput" placeholder="🎵 TikTok Profile Link (https://tiktok.com/@...)">
+        <input type="url" class="input-box" id="socialIgInput" placeholder="📸 Instagram Link (https://instagram.com/...)">
+        
+        <button class="action-btn green" style="padding:10px;" onclick="saveProfileInfo()">💾 Profile & Social Links Save کریں</button>
+        <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:6px;" id="creatorXpStatus">👑 Creator Lvl 1 • XP: 0</div>
       </div>
-      <div style="width:100%;text-align:center;margin-bottom:5px">
+
+      <!-- My Uploaded Videos with Delete -->
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:6px;">🎬 My Uploaded Shorts (اپنی ویڈیوز ڈیلیٹ کریں)</h4>
+        <div id="myVideosList" style="width:100%; font-size:12px;">کوئی ویڈیو اپلوڈ نہیں کی...</div>
+      </div>
+
+      <div style="width:100%; text-align:center; margin-bottom:5px;">
         <span class="mode-badge mode-live" id="firebaseModeBadge">✅ LIVE FIREBASE AUTH Active</span>
       </div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <button class="action-btn red" style="padding:11px;margin-bottom:8px;font-size:12px" onclick="realGoogleAuth()">🌐 Continue with Google (Gmail One-Click)</button>
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <button class="action-btn red" style="padding:11px; margin-bottom:8px; font-size:12px;" onclick="realGoogleAuth()">
+          🌐 Continue with Google (Gmail One-Click)
+        </button>
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:4px;">📧 Email / Password Verification</h4>
         <input type="email" class="input-box" id="emailInput" placeholder="Gmail Address">
         <input type="password" class="input-box" id="emailPassInput" placeholder="Password (6+ chars)">
-        <button class="action-btn green" style="padding:9px;margin-bottom:8px" onclick="realEmailAuth()">🔐 Sign Up / Login & Verify Gmail</button>
+        <button class="action-btn green" style="padding:9px; margin-bottom:8px;" onclick="realEmailAuth()">🔐 Sign Up / Login & Verify Gmail</button>
+
+        <h4 style="color:#38bdf8; font-size:13px; margin:5px 0 4px;">📱 Phone SMS OTP</h4>
         <input type="tel" class="input-box" id="phoneInput" placeholder="+92 3001234567">
-        <button class="action-btn blue" style="padding:9px;margin-bottom:5px" onclick="sendRealPhoneOTP()">📲 Send SMS OTP</button>
+        <button class="action-btn blue" style="padding:9px; margin-bottom:5px;" onclick="sendRealPhoneOTP()">📲 Send SMS OTP</button>
         <input type="text" class="input-box" id="otpCodeInput" placeholder="6-Digit OTP" maxlength="6">
-        <button class="action-btn" style="padding:9px" onclick="verifyRealPhoneOTP()">✅ Confirm OTP</button>
+        <button class="action-btn" style="padding:9px;" onclick="verifyRealPhoneOTP()">✅ Confirm OTP</button>
         <div id="recaptcha-container"></div>
-        <div style="font-size:11px;color:#4ade80;text-align:center;margin-top:4px" id="authStatusTxt">Status: Telegram Secure Active</div>
+        <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:4px;" id="authStatusTxt">Status: Telegram Secure Active</div>
       </div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <h4 style="color:#fbbf24;font-size:13px;margin-bottom:4px">🔐 Google Authenticator 2FA</h4>
-        <div style="text-align:center;margin-bottom:5px"><img id="totpQrImg" alt="2FA QR" style="width:150px;height:150px;border-radius:12px;background:#fff;padding:5px"></div>
-        <div style="background:#0f172a;border:1px solid #475569;border-radius:10px;padding:7px;font-size:14px;font-weight:900;letter-spacing:2px;color:#38bdf8;text-align:center;margin-bottom:6px" id="totpSecretTxt">Loading...</div>
-        <div style="display:flex;gap:6px;margin-bottom:6px">
-          <button class="action-btn blue" style="flex:1" onclick="copyTotpKeyOnly()">📋 Copy Secret</button>
-          <button class="action-btn" style="flex:1" onclick="copyTotpUri()">🔗 Copy URI</button>
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:4px;">🔐 Google Authenticator 2FA</h4>
+        <div style="text-align:center; margin-bottom:5px;">
+          <img id="totpQrImg" alt="2FA QR" style="width:150px; height:150px; border-radius:12px; background:#fff; padding:5px;">
+        </div>
+        <div style="background:#0f172a; border:1px solid #475569; border-radius:10px; padding:7px; font-size:14px; font-weight:900; letter-spacing:2px; color:#38bdf8; text-align:center; margin-bottom:6px;" id="totpSecretTxt">Loading...</div>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <button class="action-btn blue" style="flex:1;" onclick="copyTotpKeyOnly()">📋 Copy Secret</button>
+          <button class="action-btn" style="flex:1;" onclick="copyTotpUri()">🔗 Copy URI</button>
         </div>
         <input type="text" class="input-box" id="totpCodeInput" placeholder="6-digit Code" maxlength="6">
-        <div style="display:flex;gap:6px">
-          <button class="action-btn green" style="flex:1" onclick="verifyTotpCode()">🔓 Enable 2FA</button>
-          <button class="action-btn" style="flex:1" onclick="showLiveTotp()">👁️ Live Code</button>
+        <div style="display:flex; gap:6px;">
+          <button class="action-btn green" style="flex:1;" onclick="verifyTotpCode()">🔓 Enable 2FA</button>
+          <button class="action-btn" style="flex:1;" onclick="showLiveTotp()">👁️ Live Code</button>
         </div>
-        <div style="font-size:11px;color:#4ade80;text-align:center;margin-top:4px" id="totpStatusTxt">2FA: Disabled</div>
+        <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:4px;" id="totpStatusTxt">2FA: Disabled</div>
       </div>
-      <div class="card" style="flex-direction:column;align-items:stretch">
-        <h4 style="color:#fbbf24;font-size:12px;margin-bottom:4px">💎 TON Wallet Address</h4>
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <h4 style="color:#fbbf24; font-size:12px; margin-bottom:4px;">💎 TON Wallet Address</h4>
         <input type="text" class="input-box" id="walletInput" placeholder="UQ... (TON Wallet)">
-        <button class="action-btn blue" style="padding:9px" onclick="saveWallet()">💾 Save TON Wallet</button>
+        <button class="action-btn blue" style="padding:9px;" onclick="saveWallet()">💾 Save TON Wallet</button>
       </div>
     </div>
   </div>
 
-  <!-- Bottom Nav -->
+  <!-- Bottom Navigation -->
   <div class="bottom-nav">
-    <div class="nav-item active" onclick="switchTab('tap',this)"><span class="icon">🪙</span>Tap</div>
-    <div class="nav-item" onclick="switchTab('trade',this)"><span class="icon">📈</span>Trade</div>
-    <div class="nav-item-center" onclick="switchTab('shorts',this)">
+    <div class="nav-item active" onclick="switchTab('tap', this)"><span class="icon">🪙</span>Tap</div>
+    <div class="nav-item" onclick="switchTab('trade', this)"><span class="icon">📈</span>Trade</div>
+    <div class="nav-item-center" onclick="switchTab('shorts', this)">
       <div class="center-shorts-circle">🎬</div>
       <div class="center-shorts-label">Shorts</div>
     </div>
-    <div class="nav-item" onclick="switchTab('pvp',this)"><span class="icon">⚔️</span>PvP</div>
-    <div class="nav-item" onclick="switchTab('nft',this)"><span class="icon">💎</span>NFT</div>
+    <div class="nav-item" onclick="switchTab('pvp', this)"><span class="icon">⚔️</span>PvP</div>
+    <div class="nav-item" onclick="switchTab('nft', this)"><span class="icon">💎</span>NFT</div>
   </div>
 
 <script>
   const tg = window.Telegram.WebApp;
   tg.ready(); tg.expand();
+
   const BOT_USERNAME = "GondalCoinGameBot";
   const APP_SHORT_NAME = "play";
-  const WEBSITE_BASE = "https://gondal-coin9.github.io/gondal-coin/?v=16";
   const LEVEL_TARGETS = [0, 500, 2000, 5000, 10000, 25000, 50000, 100000, 250000, 500000];
+
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBRL28KP0x_L0OAwPd-Ycz3ubMOZis4cCc",
     authDomain: "gondal-coin.firebaseapp.com",
@@ -634,214 +542,101 @@
     measurementId: "G-7M8GQJG2QJ"
   };
 
-  let firebaseAuth = null, confirmationResult = null, audioCtx = null;
-  let gun = null, gunShorts = null, lbData = {}, shortsData = {};
+  let firebaseAuth = null, confirmationResult = null;
 
-  function playTone(f = 600, type = 'sine', dur = 0.08) {
+  function initFirebase() {
+    const badge = document.getElementById('firebaseModeBadge');
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      firebaseAuth = firebase.auth();
+      badge.innerText = "✅ LIVE FIREBASE AUTH Active";
+      firebaseAuth.getRedirectResult().then(res => { if (res && res.user) handleFirebaseUser(res.user); }).catch(()=>{});
+      firebaseAuth.onAuthStateChanged(user => { if (user) handleFirebaseUser(user); });
+    } catch (e) { badge.innerText = "⚠️ Firebase Error"; }
+  }
+
+  function handleFirebaseUser(user) {
+    state.email = user.email || state.email;
+    state.phone = user.phoneNumber || state.phone;
+    if (user.photoURL && !state.avatarUrl) { state.avatarUrl = user.photoURL; renderAvatar(); }
+    const verifiedTxt = user.email ? (user.emailVerified ? "Gmail Verified ✅" : "Email Sent 📧") : "Phone Verified ✅";
+    document.getElementById('authStatusTxt').innerText = "LIVE: " + (user.email || user.phoneNumber || user.uid) + " (" + verifiedTxt + ")";
+    updateUI(); saveState();
+  }
+
+  let audioCtx = null;
+  function playTone(freq = 600, type = 'sine', dur = 0.08) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
     } catch(e){}
   }
-  function escapeHTML(s) {
-    return String(s || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function escapeHTML(str) {
+    return String(str || "").replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
   }
+
   function makeBase32Secret(len = 16) {
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let out = "";
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let out = "";
     for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
     return out;
   }
   function base32ToBytes(str) {
-    const ab = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let bits = 0, val = 0; const out = [];
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let bits = 0, value = 0; const output = [];
     for (let i = 0; i < str.length; i++) {
-      const idx = ab.indexOf(str[i].toUpperCase()); if (idx === -1) continue;
-      val = (val << 5) | idx; bits += 5;
-      if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+      const idx = alphabet.indexOf(str[i].toUpperCase());
+      if (idx === -1) continue;
+      value = (value << 5) | idx; bits += 5;
+      if (bits >= 8) { output.push((value >>> (bits - 8)) & 255); bits -= 8; }
     }
-    return new Uint8Array(out);
+    return new Uint8Array(output);
   }
-  async function generateTOTP(secret, step = 30) {
-    const kb = base32ToBytes(secret), ctr = Math.floor(Date.now() / 1000 / step);
-    const buf = new ArrayBuffer(8), v = new DataView(buf);
-    v.setUint32(0, 0); v.setUint32(4, ctr);
-    const key = await crypto.subtle.importKey("raw", kb, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
-    const sig = await crypto.subtle.sign("HMAC", key, buf);
-    const h = new Uint8Array(sig), off = h[h.length - 1] & 0xf;
-    const code = ((h[off] & 0x7f) << 24) | ((h[off+1] & 0xff) << 16) | ((h[off+2] & 0xff) << 8) | (h[off+3] & 0xff);
+  async function generateTOTP(secretBase32, timeStep = 30) {
+    const keyBytes = base32ToBytes(secretBase32);
+    const counter = Math.floor(Date.now() / 1000 / timeStep);
+    const buf = new ArrayBuffer(8), view = new DataView(buf);
+    view.setUint32(0, 0); view.setUint32(4, counter);
+    const cryptoKey = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", cryptoKey, buf);
+    const hash = new Uint8Array(sig), offset = hash[hash.length - 1] & 0xf;
+    const code = ((hash[offset] & 0x7f) << 24) | ((hash[offset + 1] & 0xff) << 16) | ((hash[offset + 2] & 0xff) << 8) | (hash[offset + 3] & 0xff);
     return String(code % 1000000).padStart(6, "0");
   }
 
-  // ================= 1050+ PROCEDURAL NFT CARDS & CATEGORIES =================
-  const NFT_CATS = {
-    bronze:  { start: 1,   end: 300,  cls: 'bronze',  icon: '🥉', minPrice: 500,    maxPrice: 5000,     minInc: 40,    maxInc: 450,    names: ['Bronze Coin','Starter Miner','Novice Badge','Iron Chest','Basic Node'] },
-    silver:  { start: 301, end: 600,  cls: 'silver',  icon: '🥈', minPrice: 5000,   maxPrice: 25000,    minInc: 450,   maxInc: 2500,   names: ['Silver Vault','Trader Bot','Crypto Badge','Smart Rig','DEX Pass'] },
-    gold:    { start: 601, end: 850,  cls: 'gold',    icon: '🥇', minPrice: 25000,  maxPrice: 150000,   minInc: 2500,  maxInc: 15000,  names: ['Golden Lion','Gold Whale','Royal Rig','Boss Crown','VIP Miner'] },
-    diamond: { start: 851, end: 1050, cls: 'diamond', icon: '💎', minPrice: 150000, maxPrice: 5000000,  minInc: 15000, maxInc: 350000, names: ['💎 Diamond Apex','👑 God Emperor','🐉 Cosmic Dragon','🌌 Galaxy Core','🔥 Titan Lord'] }
-  };
-  const CARD_ARTS = {
-    bronze: ['⛏️','🪙','🛡️','🎧','🔑','📦','🧭','⚙️'],
-    silver: ['🚀','🤖','📈','🎯','🔮','⚡','🛰️','🏅'],
-    gold: ['🦁','🏆','👑','🐋','🔥','⚔️','💎','🌟'],
-    diamond: ['👑','🐉','🌌','💎','🔥','🦅','⚡','🏛️']
-  };
+  const NFT_CARDS = [
+    { id: "nft1", name: "🦁 Golden Lion", rarity: "Legendary", cls: "legendary", baseInc: 1500, baseCost: 10000, art: "🦁" },
+    { id: "nft2", name: "🤖 AI Trader Bot", rarity: "Epic", cls: "epic", baseInc: 800, baseCost: 5000, art: "🤖" },
+    { id: "nft3", name: "🐋 TON Whale", rarity: "Legendary", cls: "legendary", baseInc: 1200, baseCost: 8500, art: "🐋" },
+    { id: "nft4", name: "⛏️ Mining Rig", rarity: "Rare", cls: "", baseInc: 500, baseCost: 3000, art: "⛏️" },
+    { id: "nft5", name: "🔐 2FA Vault", rarity: "Rare", cls: "", baseInc: 350, baseCost: 2000, art: "🔐" },
+    { id: "nft6", name: "👑 Gondal Crown", rarity: "Mythic", cls: "mythic", baseInc: 2500, baseCost: 18000, art: "👑" },
+    { id: "nft7", name: "🚀 DEX Liquidity", rarity: "Epic", cls: "epic", baseInc: 1000, baseCost: 7000, art: "🚀" },
+    { id: "nft8", name: "💎 Diamond Hands", rarity: "Legendary", cls: "legendary", baseInc: 1800, baseCost: 12000, art: "💎" },
+    { id: "nft9", name: "🐉 Golden Dragon", rarity: "Mythic", cls: "mythic", baseInc: 3000, baseCost: 25000, art: "🐉" },
+    { id: "nft10", name: "🛡️ Cyber Shield", rarity: "Rare", cls: "", baseInc: 600, baseCost: 3500, art: "🛡️" },
+    { id: "nft11", name: "🎧 Voice VIP", rarity: "Epic", cls: "epic", baseInc: 950, baseCost: 6500, art: "🎧" },
+    { id: "nft12", name: "🌌 Galaxy Validator", rarity: "Mythic", cls: "mythic", baseInc: 4000, baseCost: 35000, art: "🌌" }
+  ];
 
-  function getCardData(cardNum) {
-    let catKey = 'bronze', c = NFT_CATS.bronze;
-    for (const k of Object.keys(NFT_CATS)) {
-      if (cardNum >= NFT_CATS[k].start && cardNum <= NFT_CATS[k].end) { catKey = k; c = NFT_CATS[k]; break; }
-    }
-    const idxInCat = cardNum - c.start;
-    const totalInCat = c.end - c.start + 1;
-    const ratio = idxInCat / Math.max(1, totalInCat - 1);
-    // Exponential curve so higher card numbers cost much more
-    const price = Math.floor(c.minPrice * Math.pow(c.maxPrice / c.minPrice, ratio));
-    const inc = Math.floor(c.minInc * Math.pow(c.maxInc / c.minInc, ratio));
-    const baseName = c.names[idxInCat % c.names.length];
-    const art = CARD_ARTS[catKey][idxInCat % CARD_ARTS[catKey].length];
-    const rarity = catKey === 'diamond' ? 'Mythic Diamond' : catKey === 'gold' ? 'Legendary Gold' : catKey === 'silver' ? 'Epic Silver' : 'Bronze';
-    return {
-      id: 'card_' + cardNum,
-      num: cardNum,
-      catKey,
-      name: `${art} ${baseName} #${String(cardNum).padStart(4,'0')}`,
-      rarity: `${rarity} #${cardNum}`,
-      price,
-      inc,
-      art
-    };
-  }
-
-  let nftCat = 'bronze', nftPage = 0;
-  const PAGE_SIZE = 12;
-
-  function selectNftCat(catKey) {
-    nftCat = catKey;
-    nftPage = 0;
-    ['bronze','silver','gold','diamond'].forEach(k => {
-      const el = document.getElementById('pill-' + k);
-      if (el) el.className = 'cat-pill' + (k === catKey ? (' active-' + k) : '');
-    });
-    renderNftCards();
-  }
-
-  function changeNftPage(delta) {
-    const c = NFT_CATS[nftCat];
-    const totalCards = c.end - c.start + 1;
-    const maxPage = Math.ceil(totalCards / PAGE_SIZE) - 1;
-    nftPage = Math.max(0, Math.min(maxPage, nftPage + delta));
-    renderNftCards();
-  }
-
-  function getCardLevel(cardId) {
-    return (state.nfts && state.nfts[cardId]) ? state.nfts[cardId] : 0;
-  }
-  function getCardCost(card) {
-    const lvl = getCardLevel(card.id);
-    return Math.floor(card.price * Math.pow(1.5, lvl));
-  }
-  function getCardInc(card) {
-    return getCardLevel(card.id) * card.inc;
-  }
-  function getTotalPassivePerHour() {
-    let total = 0;
-    if (state.nfts) {
-      for (const [cid, lvl] of Object.entries(state.nfts)) {
-        if (!lvl) continue;
-        const num = parseInt(cid.replace('card_', ''), 10);
-        if (num >= 1 && num <= 1050) {
-          total += getCardData(num).inc * lvl;
-        }
-      }
-    }
-    return total;
-  }
-  function getMintedCount() {
-    if (!state.nfts) return 0;
-    return Object.values(state.nfts).filter(v => v > 0).length;
-  }
-
-  function renderNftCards() {
-    const grid = document.getElementById('nftGrid'); if (!grid) return;
-    const c = NFT_CATS[nftCat];
-    const totalInCat = c.end - c.start + 1;
-    const startNum = c.start + nftPage * PAGE_SIZE;
-    const endNum = Math.min(c.end, startNum + PAGE_SIZE - 1);
-
-    const pageEl = document.getElementById('nftPageTxt');
-    if (pageEl) pageEl.innerText = `${c.icon} ${nftCat.toUpperCase()} • Cards #${startNum}-#${endNum} (of ${totalInCat})`;
-
-    let html = '';
-    for (let num = startNum; num <= endNum; num++) {
-      const card = getCardData(num);
-      const lvl = getCardLevel(card.id);
-      const cost = getCardCost(card);
-      const inc = getCardInc(card);
-      const can = state.score >= cost;
-      html += `<div class="nft-card ${card.catKey}">
-        <div class="nft-art">${card.art}</div>
-        <div class="nft-name">${escapeHTML(card.name)}</div>
-        <div class="nft-rarity">Lvl ${lvl} • ${card.catKey.toUpperCase()}</div>
-        <div class="nft-inc">+${inc.toLocaleString()} GND/hr</div>
-        <button class="action-btn" ${can ? '' : 'disabled'} onclick="buyNftCard(${num})">Mint: ${cost.toLocaleString()}</button>
-      </div>`;
-    }
-    grid.innerHTML = html;
-
-    const mCount = getMintedCount();
-    const mcEl = document.getElementById('mintedCountTxt');
-    if (mcEl) mcEl.innerText = mCount;
-    const sumEl = document.getElementById('nftOwnedSummary');
-    if (sumEl) {
-      const counts = { bronze: 0, silver: 0, gold: 0, diamond: 0 };
-      if (state.nfts) {
-        for (const [k, v] of Object.entries(state.nfts)) {
-          if (!v) continue;
-          const n = parseInt(k.replace('card_', ''), 10);
-          for (const ck of Object.keys(NFT_CATS)) {
-            if (n >= NFT_CATS[ck].start && n <= NFT_CATS[ck].end) counts[ck] += v;
-          }
-        }
-      }
-      sumEl.innerHTML = `🥉 Bronze: <b>${counts.bronze}</b> • 🥈 Silver: <b>${counts.silver}</b> • 🥇 Gold: <b>${counts.gold}</b> • 💎 Diamond: <b>${counts.diamond}</b><br>کل پسیو انکم: <b style="color:#4ade80">${getTotalPassivePerHour().toLocaleString()} GND/hr</b>`;
-    }
-  }
-
-  function buyNftCard(cardNum) {
-    const card = getCardData(cardNum);
-    const cost = getCardCost(card);
-    if (state.score < cost) return showToast("کافی GND نہیں ہیں");
-    updatePassiveIncome();
-    state.score -= cost;
-    state.nfts[card.id] = getCardLevel(card.id) + 1;
-    playTone(760, 'triangle', 0.18);
-    showToast(`💎 ${card.name} Mint! Lvl ${state.nfts[card.id]}`);
-    updateUI(); renderNftCards(); saveState();
-  }
-
-  function openNftCategoryPopup() {
-    renderNftCards();
-    document.getElementById('nftCategoryPopup').classList.add('open');
-  }
-  function closeNftCategoryPopup() {
-    document.getElementById('nftCategoryPopup').classList.remove('open');
-  }
-
-  // ================= STATE & GAME HELPERS =================
   let state = {
     score: 16597, energy: 2982, maxEnergy: 3000, tapPower: 6, rechargeRate: 2,
-    upgradeTapCost: 500, upgradeEnergyCost: 1000, upgradeRechargeCost: 1500,
+    upgradeTapCost: 500, upgradeEnergyCost: 1000,
     nfts: {}, wallet: "", email: "", phone: "", bio: "Creator at Gondal Coin",
     avatarUrl: "", followers: 0, following: [], creatorXp: 0, viewedRewards: {}, lastViewerGift: 0,
-    social: { yt: "", tt: "", ig: "" }, tonBalance: 727.61, totpSecret: "", totpEnabled: false,
+    social: { yt: "", tt: "", ig: "" },
+    tonBalance: 727.61,
+    totpSecret: "", totpEnabled: false,
     lastEnergyTime: Date.now(), lastPassiveTime: Date.now(), unclaimedPassive: 0,
     userId: "guest", userName: "Gondal", lastSpin: 0, lastShareReward: 0,
-    combo: 0, lastTapTime: 0, activeHolds: [], chatId: "", shortsFilter: "foryou",
-    referredBy: "", refXp: 0, refProfitPool: 0, referrals: []
+    combo: 0, lastTapTime: 0, activeHolds: [], chatId: "",
+    shortsFilter: "foryou"
   };
   let selectedHold = { mins: 1, mult: 1.15 };
 
@@ -850,295 +645,396 @@
   function getRank(score){ if(score>=250000) return "💎 Diamond"; if(score>=50000) return "🥇 Gold"; if(score>=10000) return "🥈 Silver"; return "🥉 Bronze"; }
   function checkLevelUp(oldS,newS){
     const o=getLevel(oldS), n=getLevel(newS);
-    if(n>o){
-      const bonus=n*500; state.score+=bonus; playTone(900,'triangle',0.2);
-      showToast("🎉 Level Up! Lvl "+n+" (+"+bonus+" GND)");
-      if (state.referredBy && gun) gun.get('gondal_ref_comm_v16').get(state.referredBy).put({ lastFrom: state.userName, inviteeLvl: n, comm: Math.round(bonus*0.15), time: Date.now() });
-    }
+    if(n>o){ const bonus=n*500; state.score+=bonus; playTone(900, 'triangle', 0.2); showToast("🎉 Level Up! Lvl "+n+" (+"+bonus+" GND)"); }
   }
-  function getCreatorLevel(xp){ return Math.min(10, Math.floor((xp||0)/100)+1); }
-  function getCreatorMultiplier(){ const lvl=getCreatorLevel(state.creatorXp); return Number((1+(lvl-1)*0.15+Math.min(1,(state.followers||0)*0.02)).toFixed(1)); }
-  function addCreatorXp(xp){ state.creatorXp=(state.creatorXp||0)+xp; updateUI(); }
-  function getRefLevel(){ return Math.min(10, Math.floor((state.refXp||0)/150)+1); }
-  function getRefRate(){ return 5 + (getRefLevel()-1)*4; }
+  function getNftLevel(id){ return (state.nfts && state.nfts[id]) ? state.nfts[id] : 0; }
+  function getNftCost(card) { return Math.floor(card.baseCost * Math.pow(1.5, getNftLevel(card.id))); }
+  function getNftInc(card) { return getNftLevel(card.id) * card.baseInc; }
+  function getTotalPassivePerHour() { let t=0; NFT_CARDS.forEach(c => t += getNftInc(c)); return t; }
+
+  // Creator ID Level system
+  function getCreatorLevel(xp) {
+    return Math.min(10, Math.floor((xp || 0) / 100) + 1);
+  }
+  function getCreatorMultiplier() {
+    const lvl = getCreatorLevel(state.creatorXp);
+    return Number((1 + (lvl - 1) * 0.15 + Math.min(1, (state.followers || 0) * 0.02)).toFixed(1));
+  }
+  function addCreatorXp(xp) {
+    state.creatorXp = (state.creatorXp || 0) + xp;
+    updateUI();
+  }
 
   function renderAvatar() {
-    const init=(state.userName||"G").charAt(0).toUpperCase();
-    const html = state.avatarUrl ? `<img src="${state.avatarUrl}">` : init;
-    const a1=document.getElementById('avatar'), a2=document.getElementById('profileBigAvatar');
-    if(a1) a1.innerHTML=html; if(a2) a2.innerHTML=html;
-    document.getElementById('userName').innerText=state.userName;
-    if(document.getElementById('profileNameInput')) document.getElementById('profileNameInput').value=state.userName;
-    if(document.getElementById('profileBioInput')) document.getElementById('profileBioInput').value=state.bio||"";
-    if(document.getElementById('socialYtInput')) document.getElementById('socialYtInput').value=state.social?.yt||"";
-    if(document.getElementById('socialTtInput')) document.getElementById('socialTtInput').value=state.social?.tt||"";
-    if(document.getElementById('socialIgInput')) document.getElementById('socialIgInput').value=state.social?.ig||"";
-    if(document.getElementById('creatorXpStatus')) document.getElementById('creatorXpStatus').innerText=`👑 Creator Lvl ${getCreatorLevel(state.creatorXp)} • XP: ${state.creatorXp||0} • Followers: ${state.followers||0}`;
+    const init = (state.userName || "G").charAt(0).toUpperCase();
+    const avatarEl = document.getElementById('avatar');
+    const bigEl = document.getElementById('profileBigAvatar');
+    const html = state.avatarUrl ? `<img src="${state.avatarUrl}" alt="avatar">` : init;
+    if (avatarEl) avatarEl.innerHTML = html;
+    if (bigEl) bigEl.innerHTML = html;
+    document.getElementById('userName').innerText = state.userName;
+    if (document.getElementById('profileNameInput')) document.getElementById('profileNameInput').value = state.userName;
+    if (document.getElementById('profileBioInput')) document.getElementById('profileBioInput').value = state.bio || "";
+    if (document.getElementById('socialYtInput')) document.getElementById('socialYtInput').value = state.social?.yt || "";
+    if (document.getElementById('socialTtInput')) document.getElementById('socialTtInput').value = state.social?.tt || "";
+    if (document.getElementById('socialIgInput')) document.getElementById('socialIgInput').value = state.social?.ig || "";
+    if (document.getElementById('creatorXpStatus')) {
+      document.getElementById('creatorXpStatus').innerText = `👑 Creator Lvl ${getCreatorLevel(state.creatorXp)} • XP: ${state.creatorXp || 0} • Followers: ${state.followers || 0}`;
+    }
   }
 
   function loadState() {
-    let startParam="";
-    if (tg.initDataUnsafe) {
-      if (tg.initDataUnsafe.user) {
-        const u=tg.initDataUnsafe.user;
-        state.userId=String(u.id); state.userName=String(u.first_name||"Gondal").slice(0,20);
-        if (u.photo_url) state.avatarUrl=u.photo_url;
-      }
-      startParam = tg.initDataUnsafe.start_param || "";
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      state.userId = String(u.id);
+      state.userName = String(u.first_name || "Gondal").slice(0, 20);
+      if (u.photo_url) state.avatarUrl = u.photo_url;
     }
-    const urlParams = new URLSearchParams(window.location.search);
-    if (!startParam && urlParams.get("ref")) startParam = "ref_" + urlParams.get("ref");
-    if (!state.chatId) state.chatId = "GND-" + String(state.userId).slice(-4) + Math.floor(10+Math.random()*89);
-
-    const saved = localStorage.getItem("gondal_state_v16_" + state.userId);
+    if (!state.chatId) state.chatId = "GND-" + String(state.userId).slice(-4) + Math.floor(10 + Math.random()*89);
+    const saved = localStorage.getItem("gondal_state_v13_" + state.userId);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        const elapsedE = Math.floor((Date.now() - (parsed.lastEnergyTime||Date.now()))/1000);
-        parsed.energy = Math.min(parsed.maxEnergy||3000, (parsed.energy||0) + elapsedE*(parsed.rechargeRate||2));
+        const elapsedE = Math.floor((Date.now() - (parsed.lastEnergyTime || Date.now())) / 1000);
+        parsed.energy = Math.min(parsed.maxEnergy || 3000, (parsed.energy || 0) + elapsedE * (parsed.rechargeRate || 2));
         parsed.lastEnergyTime = Date.now();
         state = { ...state, ...parsed };
-        if (!state.social) state.social={yt:"",tt:"",ig:""};
+        if (!state.social) state.social = { yt: "", tt: "", ig: "" };
       } catch(e){}
-    }
-    if (startParam && startParam.startsWith("ref_") && !state.referredBy) {
-      const rc = startParam.replace("ref_","");
-      if (rc && rc !== String(state.userId) && rc !== "guest") { state.referredBy=rc; state.score+=3000; showToast("🎁 ریفرل بونس: +3,000 GND!"); }
     }
     if (!state.totpSecret) state.totpSecret = makeBase32Secret(16);
     renderAvatar();
     document.getElementById('myChatIdTxt').innerText = state.chatId;
-    initFirebase(); initTelegramRedirectBtn();
-    updatePassiveIncome(); checkHolds(); updateUI();
-    selectNftCat('bronze');
-    initSpinWheel(); initLeaderboard(); initTradeChart(); initShortsSystem(); listenReferralComms();
-    updateHoldUI(); renderTotpQR(); initChatPeer(); updateReferralUI(); renderMyVideosList();
+    initFirebase();
+    initTelegramRedirectBtn();
+    updatePassiveIncome();
+    checkHolds();
+    updateUI();
+    renderNftCards();
+    initSpinWheel();
+    initLeaderboard();
+    initTradeChart();
+    initShortsSystem();
+    updateHoldUI();
+    renderTotpQR();
+    initChatPeer();
+    renderMyVideosList();
   }
 
-  let saveTimer=null;
+  let saveTimer = null;
   function saveState() {
-    state.lastEnergyTime=Date.now();
-    localStorage.setItem("gondal_state_v16_"+state.userId, JSON.stringify(state));
+    state.lastEnergyTime = Date.now();
+    localStorage.setItem("gondal_state_v13_" + state.userId, JSON.stringify(state));
     if (tg.CloudStorage) {
       clearTimeout(saveTimer);
-      saveTimer=setTimeout(()=>tg.CloudStorage.setItem("gondal_state_v16_"+state.userId, JSON.stringify(state)),1500);
+      saveTimer = setTimeout(() => tg.CloudStorage.setItem("gondal_state_v13_" + state.userId, JSON.stringify(state)), 1500);
     }
-    syncLeaderboard(); syncProfileToGun();
+    syncLeaderboard();
+    syncProfileToGun();
   }
 
-  function initFirebase() {
-    const badge=document.getElementById('firebaseModeBadge');
-    try {
-      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-      firebaseAuth = firebase.auth();
-      badge.innerText="✅ LIVE FIREBASE AUTH Active";
-      firebaseAuth.getRedirectResult().then(r=>{if(r&&r.user) handleFirebaseUser(r.user);}).catch(()=>{});
-      firebaseAuth.onAuthStateChanged(u=>{if(u) handleFirebaseUser(u);});
-    } catch(e){ badge.innerText="⚠️ Firebase Error"; }
-  }
-  function handleFirebaseUser(user) {
-    state.email=user.email||state.email; state.phone=user.phoneNumber||state.phone;
-    if(user.photoURL && !state.avatarUrl){state.avatarUrl=user.photoURL; renderAvatar();}
-    document.getElementById('authStatusTxt').innerText="LIVE: "+(user.email||user.phoneNumber||user.uid)+" ✅";
-    updateUI(); saveState();
-  }
   function initTelegramRedirectBtn() {
-    const b=document.getElementById('openTelegramBanner'); if(!b) return;
-    const inside=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData&&window.Telegram.WebApp.initData.length>0);
-    b.style.display=inside?'none':'block';
+    const banner = document.getElementById('openTelegramBanner');
+    if (!banner) return;
+    const isInsideTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData && window.Telegram.WebApp.initData.length > 0);
+    banner.style.display = isInsideTelegram ? 'none' : 'block';
   }
-  function openTelegramApp(){ window.open(`https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}`,"_blank"); }
-
-  // TAP UPGRADES POPUP
-  function openTapUpgrades(){ updateUI(); document.getElementById('tapUpgradesPopup').classList.add('open'); }
-  function closeTapUpgrades(){ document.getElementById('tapUpgradesPopup').classList.remove('open'); }
-  function upgradeTap(){ if(state.score>=state.upgradeTapCost){ state.score-=state.upgradeTapCost; state.tapPower+=1; state.upgradeTapCost=Math.floor(state.upgradeTapCost*1.75); showToast("⚡ Tap Power +"+state.tapPower); updateUI(); saveState(); } }
-  function upgradeEnergy(){ if(state.score>=state.upgradeEnergyCost){ state.score-=state.upgradeEnergyCost; state.maxEnergy+=500; state.energy=state.maxEnergy; state.upgradeEnergyCost*=2; showToast("🔋 Max Energy: "+state.maxEnergy); updateUI(); saveState(); } }
-  function upgradeRecharge(){ if(state.score>=state.upgradeRechargeCost){ state.score-=state.upgradeRechargeCost; state.rechargeRate+=1; state.upgradeRechargeCost=Math.floor(state.upgradeRechargeCost*2.2); showToast("♻️ Recharge +"+state.rechargeRate+"/s"); updateUI(); saveState(); } }
+  function openTelegramApp() {
+    window.open(`https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}`, "_blank");
+  }
 
   function updatePassiveIncome() {
-    const perHr=getTotalPassivePerHour();
-    if(perHr<=0){state.unclaimedPassive=0; return;}
-    const now=Date.now(), elapsedHr=(now-(state.lastPassiveTime||now))/3600000;
-    state.unclaimedPassive=Math.min(perHr*48, (state.unclaimedPassive||0)+perHr*elapsedHr);
-    state.lastPassiveTime=now;
+    const perHr = getTotalPassivePerHour();
+    if (perHr <= 0) { state.unclaimedPassive = 0; return; }
+    const now = Date.now();
+    const elapsedHr = (now - (state.lastPassiveTime || now)) / 3600000;
+    state.unclaimedPassive = Math.min(perHr * 48, (state.unclaimedPassive || 0) + perHr * elapsedHr);
+    state.lastPassiveTime = now;
   }
   function collectPassive() {
-    updatePassiveIncome(); const amt=Math.floor(state.unclaimedPassive);
-    if(amt<=0) return showToast("⏳ پہلے NFT کارڈ خریدیں");
-    state.score+=amt; state.unclaimedPassive=0; state.lastPassiveTime=Date.now();
-    playTone(880,'sine',0.15); showToast(`💎 پسیو NFT انکم: +${amt.toLocaleString()} GND`);
+    updatePassiveIncome();
+    const amt = Math.floor(state.unclaimedPassive);
+    if (amt <= 0) return showToast("⏳ پہلے NFT کارڈ خریدیں");
+    state.score += amt; state.unclaimedPassive = 0; state.lastPassiveTime = Date.now();
+    playTone(880, 'sine', 0.15);
+    showToast(`💎 پسیو NFT انکم: +${amt.toLocaleString()} GND`);
     updateUI(); saveState();
+  }
+  function renderNftCards() {
+    const grid = document.getElementById('nftGrid'); if (!grid) return;
+    grid.innerHTML = NFT_CARDS.map(c => {
+      const lvl = getNftLevel(c.id), cost = getNftCost(c), inc = getNftInc(c);
+      return `<div class="nft-card ${c.cls}">
+        <div class="nft-art">${c.art}</div>
+        <div class="nft-name">${c.name}</div>
+        <div class="nft-rarity">${c.rarity} • Lvl ${lvl}</div>
+        <div class="nft-inc">+${inc.toLocaleString()} GND/hr</div>
+        <button class="action-btn" ${state.score >= cost ? '' : 'disabled'} onclick="buyNft('${c.id}')">Mint: ${cost.toLocaleString()}</button>
+      </div>`;
+    }).join('');
+  }
+  function buyNft(id) {
+    const c = NFT_CARDS.find(x => x.id === id); if (!c) return;
+    const cost = getNftCost(c);
+    if (state.score < cost) return showToast("کافی GND نہیں");
+    updatePassiveIncome();
+    state.score -= cost; state.nfts[id] = getNftLevel(id) + 1;
+    playTone(750, 'triangle', 0.18);
+    showToast(`💎 ${c.name} Mint! Lvl ${state.nfts[id]}`);
+    updateUI(); renderNftCards(); saveState();
   }
 
   function updateUI() {
-    document.getElementById('score').innerText=state.score.toLocaleString();
-    document.getElementById('energyTxt').innerText=Math.floor(state.energy);
-    document.getElementById('maxEnergyTxt').innerText=state.maxEnergy;
-    document.getElementById('tapPowerTxt').innerText=state.tapPower;
-    document.getElementById('rankBadge').innerText=getRank(state.score);
-    document.getElementById('tonBalTxt').innerText=state.tonBalance.toFixed(2);
-    document.getElementById('totalPassiveTxt').innerText=getTotalPassivePerHour().toLocaleString()+" GND/hr";
-    document.getElementById('collectBtn').innerText="💎 Collect: "+Math.floor(state.unclaimedPassive).toLocaleString();
-    document.getElementById('myFollowersTxt').innerText=(state.followers||0).toLocaleString();
-    document.getElementById('creatorLevelTxt').innerText="Lvl "+getCreatorLevel(state.creatorXp);
-    document.getElementById('creatorMultTxt').innerText="x"+getCreatorMultiplier().toFixed(1);
-    if(document.getElementById('popTapPowerTxt')) document.getElementById('popTapPowerTxt').innerText=state.tapPower;
-    if(document.getElementById('popMaxEnergyTxt')) document.getElementById('popMaxEnergyTxt').innerText=state.maxEnergy;
-    if(document.getElementById('popRechargeTxt')) document.getElementById('popRechargeTxt').innerText=state.rechargeRate+"/s";
-    const curLvl=getLevel(state.score), nextT=getNextTarget(state.score);
-    document.getElementById('levelPill').innerText="⚡ L"+curLvl+" • "+state.score.toLocaleString()+"/"+nextT.toLocaleString();
-    document.getElementById('energyFill').style.width=Math.min(100,(state.energy/state.maxEnergy)*100)+"%";
-    document.getElementById('btnUpgradeTap').innerText="Cost: "+state.upgradeTapCost.toLocaleString();
-    document.getElementById('btnUpgradeTap').disabled=state.score<state.upgradeTapCost;
-    document.getElementById('btnUpgradeEnergy').innerText="Cost: "+state.upgradeEnergyCost.toLocaleString();
-    document.getElementById('btnUpgradeEnergy').disabled=state.score<state.upgradeEnergyCost;
-    document.getElementById('btnUpgradeRecharge').innerText="Cost: "+state.upgradeRechargeCost.toLocaleString();
-    document.getElementById('btnUpgradeRecharge').disabled=state.score<state.upgradeRechargeCost;
-    document.getElementById('totpStatusTxt').innerText=state.totpEnabled?"🔐 2FA Enabled":"2FA: Disabled";
-    const shareBtn=document.getElementById('btnShareTask');
-    if(shareBtn){
-      const now=Date.now();
-      if(state.lastShareReward && now-state.lastShareReward<12*3600*1000){
-        const left=12*3600*1000-(now-state.lastShareReward);
-        shareBtn.disabled=true; shareBtn.innerText=`✔ Claimed! اگلا ${Math.floor(left/3600000)}h ${Math.floor((left%3600000)/60000)}m بعد`;
-      } else { shareBtn.disabled=false; shareBtn.innerText="📤 Share & Claim +25,000 GND"; }
+    document.getElementById('score').innerText = state.score.toLocaleString();
+    document.getElementById('energyTxt').innerText = Math.floor(state.energy);
+    document.getElementById('maxEnergyTxt').innerText = state.maxEnergy;
+    document.getElementById('tapPowerTxt').innerText = state.tapPower;
+    document.getElementById('currTapPwr').innerText = state.tapPower;
+    document.getElementById('rankBadge').innerText = getRank(state.score);
+    document.getElementById('tonBalTxt').innerText = state.tonBalance.toFixed(2);
+    document.getElementById('totalPassiveTxt').innerText = getTotalPassivePerHour().toLocaleString() + " GND/hr";
+    document.getElementById('collectBtn').innerText = "💎 Collect: " + Math.floor(state.unclaimedPassive).toLocaleString();
+    document.getElementById('myFollowersTxt').innerText = (state.followers || 0).toLocaleString();
+    document.getElementById('creatorLevelTxt').innerText = "Lvl " + getCreatorLevel(state.creatorXp);
+    document.getElementById('creatorMultTxt').innerText = "x" + getCreatorMultiplier().toFixed(1);
+
+    const curLvl = getLevel(state.score), nextTarget = getNextTarget(state.score);
+    document.getElementById('levelPill').innerText = "⚡ L" + curLvl + " • " + state.score.toLocaleString() + "/" + nextTarget.toLocaleString();
+    document.getElementById('energyFill').style.width = Math.min(100, (state.energy / state.maxEnergy) * 100) + "%";
+    document.getElementById('btnUpgradeTap').innerText = "Tap +1 (" + state.upgradeTapCost.toLocaleString() + ")";
+    document.getElementById('btnUpgradeTap').disabled = state.score < state.upgradeTapCost;
+    document.getElementById('btnUpgradeEnergy').innerText = "Cost: " + state.upgradeEnergyCost.toLocaleString();
+    document.getElementById('btnUpgradeEnergy').disabled = state.score < state.upgradeEnergyCost;
+    document.getElementById('totpStatusTxt').innerText = state.totpEnabled ? "🔐 2FA Enabled (Real TOTP Active)" : "2FA: Disabled";
+
+    const shareBtn = document.getElementById('btnShareTask');
+    if (shareBtn) {
+      const now = Date.now();
+      if (state.lastShareReward && now - state.lastShareReward < 12*3600*1000) {
+        const left = 12*3600*1000 - (now - state.lastShareReward);
+        shareBtn.disabled = true; shareBtn.innerText = `✔ Claimed! اگلا ${Math.floor(left/3600000)}h ${Math.floor((left%3600000)/60000)}m بعد`;
+      } else { shareBtn.disabled = false; shareBtn.innerText = "📤 Share & Claim +25,000 GND"; }
     }
-    if(state.wallet) document.getElementById('walletInput').value=state.wallet;
-    if(state.email) document.getElementById('emailInput').value=state.email;
-    if(state.phone) document.getElementById('phoneInput').value=state.phone;
+    if (state.wallet) document.getElementById('walletInput').value = state.wallet;
+    if (state.email) document.getElementById('emailInput').value = state.email;
+    if (state.phone) document.getElementById('phoneInput').value = state.phone;
   }
 
-  const tapCoin=document.getElementById('tapCoin');
-  tapCoin.addEventListener('pointerdown',(e)=>{
-    if(state.energy<1) return showToast("⚡ Energy ختم!");
-    const now=Date.now();
-    state.combo=(now-state.lastTapTime<700)?state.combo+1:1;
-    state.lastTapTime=now;
-    const comboMult=Math.min(3,1+Math.floor(state.combo/10)*0.5);
-    const isCrit=state.combo>=8 && Math.random()<0.2;
-    let gain=Math.round(state.tapPower*comboMult); if(isCrit) gain*=5;
-    const oldSc=state.score; state.score+=gain; state.energy-=1;
-    checkLevelUp(oldSc,state.score); updateUI();
-    playTone(isCrit?1150:540+Math.min(300,state.combo*15), isCrit?'sawtooth':'sine', 0.06);
-    if(navigator.vibrate) navigator.vibrate(isCrit?35:10);
-    document.getElementById('comboTxt').innerText=`🔥 Combo: x${comboMult} (${state.combo})`;
-    const num=document.createElement('div');
-    num.className=isCrit?'floating-crit':'floating-num';
-    num.innerText=(isCrit?'CRIT +':'+')+gain;
-    const rect=tapCoin.getBoundingClientRect();
-    num.style.left=((e.clientX||rect.left+rect.width/2)-15)+'px';
-    num.style.top=((e.clientY||rect.top+rect.height/2)-20)+'px';
-    document.body.appendChild(num); setTimeout(()=>num.remove(),850);
+  // PROFILE, SOCIAL LINKS & MY VIDEOS
+  function uploadProfilePic(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = 140;
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        state.avatarUrl = canvas.toDataURL('image/jpeg', 0.8);
+        renderAvatar();
+        saveState();
+        showToast("🖼️ Profile Picture اپڈیٹ ہو گئی!");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveProfileInfo() {
+    const name = document.getElementById('profileNameInput').value.trim();
+    const bio = document.getElementById('profileBioInput').value.trim();
+    const yt = document.getElementById('socialYtInput').value.trim();
+    const tt = document.getElementById('socialTtInput').value.trim();
+    const ig = document.getElementById('socialIgInput').value.trim();
+    if (name) state.userName = name.slice(0, 24);
+    state.bio = bio.slice(0, 70);
+    state.social = { yt, tt, ig };
+    renderAvatar();
     saveState();
-  });
+    showToast("💾 Profile & Social Links Save ہو گئے!");
+  }
 
-  setInterval(()=>{
-    if(state.energy<state.maxEnergy) state.energy=Math.min(state.maxEnergy, state.energy+state.rechargeRate);
-    updatePassiveIncome(); checkHolds(); updateUI();
-  },1000);
-
-  // ================= SHORTS & REFERRALS =================
-  const SEED_SHORTS=[{
-    id:"seed_short_1", ownerId:"seed_creator", ownerName:"Ehsan Gondal", ownerAvatar:"",
-    title:"🔥 Gondal Coin Boss Entry | Tap to Earn", hashtags:"#GondalCoin #Boss #Viral",
-    videoUrl:"https://www.w3schools.com/html/mov_bbb.mp4", views:1240, likes:320, shares:45,
-    followers:150, savedBy:[], comments:[{user:"Ali",text:"Mashallah zabardast!"}]
-  }];
+  // ================= TIKTOK STYLE SHORTS SYSTEM =================
+  let shortsData = {};
+  const SEED_SHORTS = [
+    {
+      id: "seed_short_1",
+      ownerId: "seed_creator",
+      ownerName: "Ehsan Gondal",
+      ownerAvatar: "",
+      title: "🔥 Gondal Coin Boss Entry | Tap to Earn",
+      hashtags: "#GondalCoin #Boss #Viral",
+      videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+      views: 1240,
+      likes: 320,
+      shares: 45,
+      followers: 150,
+      savedBy: [],
+      comments: [{ user: "Ali", text: "Mashallah zabardast!" }]
+    }
+  ];
+  let gunShorts = null;
 
   function initShortsSystem() {
     try {
-      if(!gun) gun=Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
-      gunShorts=gun.get('gondal_shorts_v16');
-      gunShorts.map().on((d,k)=>{
-        if(d&&d.title){
-          shortsData[k]={
-            id:k, ownerId:d.ownerId||k, ownerName:d.ownerName||"Creator", ownerAvatar:d.ownerAvatar||"",
-            title:d.title, hashtags:d.hashtags||"#GondalCoin", videoUrl:d.videoUrl,
-            views:d.views||0, likes:d.likes||0, shares:d.shares||0, followers:d.followers||0,
-            savedBy:d.savedBy||[], social:d.social||{},
-            comments:d.comments?(Array.isArray(d.comments)?d.comments.filter(Boolean):[d.comments]):[]
+      if (!gun) gun = Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
+      gunShorts = gun.get('gondal_shorts_v13');
+      gunShorts.map().on((d, k) => {
+        if (d && d.title) {
+          shortsData[k] = {
+            id: k,
+            ownerId: d.ownerId || k,
+            ownerName: d.ownerName || "Creator",
+            ownerAvatar: d.ownerAvatar || "",
+            title: d.title,
+            hashtags: d.hashtags || "#GondalCoin",
+            videoUrl: d.videoUrl,
+            views: d.views || 0,
+            likes: d.likes || 0,
+            shares: d.shares || 0,
+            followers: d.followers || 0,
+            savedBy: d.savedBy || [],
+            social: d.social || {},
+            comments: d.comments ? (Array.isArray(d.comments) ? d.comments.filter(Boolean) : [d.comments]) : []
           };
           renderShortsFeed();
         }
       });
-      const ls=localStorage.getItem("gondal_local_shorts_v16");
-      if(ls){ try{ JSON.parse(ls).forEach(s=>shortsData[s.id]=s); }catch(e){} }
+      const localShorts = localStorage.getItem("gondal_local_shorts_v13");
+      if (localShorts) {
+        try {
+          const arr = JSON.parse(localShorts);
+          arr.forEach(s => { shortsData[s.id] = s; });
+        } catch(e){}
+      }
     } catch(e){}
-    renderShortsFeed(); renderMyVideosList();
+    renderShortsFeed();
+    renderMyVideosList();
   }
 
-  function setShortsFilter(f,el){
-    state.shortsFilter=f;
-    document.querySelectorAll('.tt-tab').forEach(t=>t.classList.remove('active'));
-    if(el) el.classList.add('active');
+  function setShortsFilter(f, el) {
+    state.shortsFilter = f;
+    document.querySelectorAll('.tt-tab').forEach(t => t.classList.remove('active'));
+    if (el) el.classList.add('active');
     renderShortsFeed();
   }
 
   function renderShortsFeed() {
-    const feed=document.getElementById('shortsFeed'); if(!feed) return;
-    const list={...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData};
-    let arr=Object.values(list).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    const q=(document.getElementById('ttSearchInput')?.value||"").trim().toLowerCase();
-    if(q) arr=arr.filter(s=>(s.title||"").toLowerCase().includes(q)||(s.hashtags||"").toLowerCase().includes(q)||(s.ownerName||"").toLowerCase().includes(q));
-    if(state.shortsFilter==='following') arr=arr.filter(s=>(state.following||[]).includes(String(s.ownerId)));
-    else if(state.shortsFilter==='friends') arr=arr.filter(s=>String(s.ownerId)===String(state.userId));
+    const feed = document.getElementById('shortsFeed');
+    if (!feed) return;
 
-    if(!arr.length){
-      feed.innerHTML=`<div class="card" style="text-align:center;padding:22px"><div>
-        <p style="font-size:13px;color:#cbd5e1;margin-bottom:8px">اس حصے میں کوئی شارٹ ویڈیو نہیں ملی!</p>
-        <button class="action-btn green" onclick="openShortsPopup()">📤 پہلی ویڈیو اپلوڈ کریں</button></div></div>`;
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    let arr = Object.values(list).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const query = (document.getElementById('ttSearchInput')?.value || "").trim().toLowerCase();
+    if (query) {
+      arr = arr.filter(s =>
+        (s.title || "").toLowerCase().includes(query) ||
+        (s.hashtags || "").toLowerCase().includes(query) ||
+        (s.ownerName || "").toLowerCase().includes(query)
+      );
+    }
+
+    if (state.shortsFilter === 'following') {
+      arr = arr.filter(s => (state.following || []).includes(String(s.ownerId)));
+    } else if (state.shortsFilter === 'friends') {
+      arr = arr.filter(s => String(s.ownerId) === String(state.userId));
+    }
+
+    if (!arr.length) {
+      feed.innerHTML = `<div class="card" style="text-align:center;"><p style="font-size:12px; color:#94a3b8;">اس حصے میں کوئی شارٹ ویڈیو نہیں ملی۔ اوپر 📤 Upload سے ویڈیو لگائیں!</p></div>`;
       return;
     }
 
-    feed.innerHTML=arr.map(s=>{
-      const isMe=String(s.ownerId)===String(state.userId);
-      const isFollowed=(state.following||[]).includes(String(s.ownerId));
-      const isSaved=(state.savedShorts||[]).includes(s.id);
-      const av=s.ownerAvatar?`<img src="${escapeHTML(s.ownerAvatar)}">`:escapeHTML((s.ownerName||"C").charAt(0));
-      const lvl=getCreatorLevel(isMe?state.creatorXp:(s.followers||0)*5);
-      const cHtml=(s.comments||[]).map(c=>`<div class="tt-comment-row"><b>${escapeHTML(c.user||"User")}:</b> ${escapeHTML(c.text||c)}</div>`).join("");
-      let socHtml=""; const soc=isMe?state.social:(s.social||{});
-      if(soc.yt) socHtml+=`<a class="tt-soc-btn" style="background:#dc2626" href="${escapeHTML(soc.yt)}" target="_blank">▶️ YT</a>`;
-      if(soc.tt) socHtml+=`<a class="tt-soc-btn" style="background:#111" href="${escapeHTML(soc.tt)}" target="_blank">🎵 TikTok</a>`;
-      if(soc.ig) socHtml+=`<a class="tt-soc-btn" style="background:#9333ea" href="${escapeHTML(soc.ig)}" target="_blank">📸 Insta</a>`;
+    feed.innerHTML = arr.map(s => {
+      const isMe = String(s.ownerId) === String(state.userId);
+      const isFollowed = (state.following || []).includes(String(s.ownerId));
+      const isLiked = false;
+      const isSaved = (state.savedShorts || []).includes(s.id);
+      const avatarHtml = s.ownerAvatar ? `<img src="${escapeHTML(s.ownerAvatar)}">` : escapeHTML((s.ownerName||"C").charAt(0));
+      const lvl = getCreatorLevel(isMe ? state.creatorXp : (s.followers || 0) * 5);
+      const commentsHtml = (s.comments || []).map(c => `<div class="tt-comment-row"><b>${escapeHTML(c.user || "User")}:</b> ${escapeHTML(c.text || c)}</div>`).join("");
+
+      // Social links mini buttons
+      let socHtml = "";
+      const soc = isMe ? state.social : (s.social || {});
+      if (soc.yt) socHtml += `<a class="tt-soc-btn" style="background:#dc2626;" href="${escapeHTML(soc.yt)}" target="_blank">▶️ YT</a>`;
+      if (soc.tt) socHtml += `<a class="tt-soc-btn" style="background:#111;" href="${escapeHTML(soc.tt)}" target="_blank">🎵 TikTok</a>`;
+      if (soc.ig) socHtml += `<a class="tt-soc-btn" style="background:#9333ea;" href="${escapeHTML(soc.ig)}" target="_blank">📸 Insta</a>`;
+
       return `<div class="tt-card" id="tt-card-${escapeHTML(s.id)}">
         <video src="${escapeHTML(s.videoUrl)}" controls playsinline loop preload="metadata" onplay="onShortPlay('${escapeHTML(s.id)}')"></video>
+
         <div class="tt-top-overlay">
-          <div class="tt-pill">🎬 Short • Gift +100</div>
-          ${isMe?`<button class="tt-del-btn" onclick="deleteShortVideo('${escapeHTML(s.id)}')">🗑️ Delete</button>`:`<div class="tt-pill">👁️ ${(s.views||0).toLocaleString()}</div>`}
+          <div class="tt-pill">🎬 Short • Viewer Gift +100</div>
+          ${isMe ? `<button class="tt-del-btn" onclick="deleteShortVideo('${escapeHTML(s.id)}')">🗑️ Delete</button>` : `<div class="tt-pill">👁️ ${(s.views||0).toLocaleString()} views</div>`}
         </div>
+
+        <!-- Right Vertical TikTok Action Bar -->
         <div class="tt-right-bar">
-          <div class="tt-avatar-wrap" onclick="switchTab('account',document.getElementById('q-account'),true)">
-            ${av}${!isMe?`<div class="tt-follow-plus ${isFollowed?'followed':''}" onclick="event.stopPropagation();interactShort('${escapeHTML(s.id)}','follow')">${isFollowed?'✔':'+ Follow'}</div>`:`<div class="tt-follow-plus" style="background:#38bdf8">You</div>`}
+          <div class="tt-avatar-wrap" onclick="switchTab('account', document.getElementById('q-account'), true)">
+            ${avatarHtml}
+            ${!isMe ? `<div class="tt-follow-plus ${isFollowed ? 'followed' : ''}" onclick="event.stopPropagation();interactShort('${escapeHTML(s.id)}','follow')">${isFollowed ? '✔' : '+ Follow'}</div>` : `<div class="tt-follow-plus" style="background:#38bdf8;">You</div>`}
           </div>
-          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','like')"><div class="tt-act-icon">❤️</div><span>${(s.likes||0).toLocaleString()}</span></div>
-          <div class="tt-act-item" onclick="toggleCommentsSheet('${escapeHTML(s.id)}')"><div class="tt-act-icon">💬</div><span>${(s.comments||[]).length}</span></div>
-          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','save')"><div class="tt-act-icon">${isSaved?'🔖':'🏷️'}</div><span>Save</span></div>
-          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','share')"><div class="tt-act-icon">↪️</div><span>Share</span></div>
-          <div class="tt-act-item" onclick="openGiftModal('${escapeHTML(s.id)}')"><div class="tt-act-icon" style="background:rgba(251,191,36,0.85);border-color:#fde047">🎁</div><span>Gift</span></div>
+
+          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','like')">
+            <div class="tt-act-icon ${isLiked ? 'liked' : ''}">❤️</div>
+            <span>${(s.likes||0).toLocaleString()}</span>
+          </div>
+
+          <div class="tt-act-item" onclick="toggleCommentsSheet('${escapeHTML(s.id)}')">
+            <div class="tt-act-icon">💬</div>
+            <span>${(s.comments||[]).length}</span>
+          </div>
+
+          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','save')">
+            <div class="tt-act-icon">${isSaved ? '🔖' : '🏷️'}</div>
+            <span>Save</span>
+          </div>
+
+          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','share')">
+            <div class="tt-act-icon">↪️</div>
+            <span>Share</span>
+          </div>
+
+          <div class="tt-act-item" onclick="openGiftModal('${escapeHTML(s.id)}')">
+            <div class="tt-act-icon" style="background:rgba(251,191,36,0.85);border-color:#fde047;">🎁</div>
+            <span>Gift</span>
+          </div>
         </div>
+
+        <!-- Bottom Left Caption & Hashtags & Social Buttons -->
         <div class="tt-bottom-left">
-          <div class="tt-author-line"><span class="tt-author-name">@${escapeHTML(s.ownerName)}</span><span class="tt-lvl-badge">👑 Lvl ${lvl}</span></div>
+          <div class="tt-author-line">
+            <span class="tt-author-name">@${escapeHTML(s.ownerName)}</span>
+            <span class="tt-lvl-badge">👑 Lvl ${lvl}</span>
+          </div>
           <div class="tt-caption">${escapeHTML(s.title)}</div>
-          <div class="tt-hashtags">${escapeHTML(s.hashtags||"#GondalCoin #Shorts #Viral")}</div>
-          ${socHtml?`<div class="tt-social-links">${socHtml}</div>`:""}
+          <div class="tt-hashtags">${escapeHTML(s.hashtags || "#GondalCoin #Shorts #Viral")}</div>
+          ${socHtml ? `<div class="tt-social-links">${socHtml}</div>` : ""}
         </div>
+
+        <!-- Pink Bottom Stats Bar (like Screenshot 2) -->
         <div class="tt-stats-pink">
           <span>❤️ ${(s.likes||0).toLocaleString()}</span>
           <span>💬 ${(s.comments||[]).length}</span>
           <span>👤 ${(s.followers||0).toLocaleString()}</span>
           <span>🔁 ${(s.shares||0).toLocaleString()}</span>
         </div>
+
+        <!-- Comments Drawer -->
         <div class="tt-comments-sheet" id="tt-comments-${escapeHTML(s.id)}">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <b style="color:#fbbf24;font-size:13px">💬 Comments (${(s.comments||[]).length})</b>
-            <button class="action-btn red" style="padding:4px 9px" onclick="toggleCommentsSheet('${escapeHTML(s.id)}')">✖ Close</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <b style="color:#fbbf24; font-size:13px;">💬 Comments (${(s.comments||[]).length})</b>
+            <button class="action-btn red" style="padding:4px 9px;" onclick="toggleCommentsSheet('${escapeHTML(s.id)}')">✖ Close</button>
           </div>
-          <div class="tt-comments-list">${cHtml||'<div style="color:#94a3b8;font-size:12px">کوئی کمنٹ نہیں، پہلا کمنٹ کریں!</div>'}</div>
-          <div style="display:flex;gap:5px">
-            <input type="text" id="tt-comment-input-${escapeHTML(s.id)}" placeholder="کمنٹ لکھیں..." style="flex:1;padding:8px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px">
-            <button class="action-btn green" style="padding:8px 12px" onclick="addShortComment('${escapeHTML(s.id)}')">Send</button>
+          <div class="tt-comments-list">${commentsHtml || '<div style="color:#94a3b8; font-size:12px;">کوئی کمنٹ نہیں، پہلا کمنٹ کریں (+500 GND)!</div>'}</div>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="tt-comment-input-${escapeHTML(s.id)}" placeholder="کمنٹ لکھیں..." style="flex:1; padding:8px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:12px;">
+            <button class="action-btn green" style="padding:8px 12px;" onclick="addShortComment('${escapeHTML(s.id)}')">Send</button>
           </div>
         </div>
       </div>`;
@@ -1147,159 +1043,824 @@
   }
 
   function renderMyVideosList() {
-    const el=document.getElementById('myVideosList'); if(!el) return;
-    const mine=Object.values(shortsData).filter(s=>String(s.ownerId)===String(state.userId));
-    if(!mine.length){ el.innerHTML=`<div style="color:#94a3b8;font-size:11px">ابھی آپ نے کوئی ویڈیو اپلوڈ نہیں کی۔</div>`; return; }
-    el.innerHTML=mine.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.05);padding:8px;border-radius:10px;margin-bottom:6px">
-      <div style="flex:1;min-width:0"><div style="font-weight:800;color:#fde047;font-size:12px">${escapeHTML(s.title)}</div>
-      <div style="font-size:10px;color:#38bdf8">${escapeHTML(s.hashtags||"")}</div></div>
-      <button class="action-btn red" style="padding:6px 10px;font-size:10px;margin-left:6px" onclick="deleteShortVideo('${escapeHTML(s.id)}')">🗑️ Delete</button>
-    </div>`).join('');
+    const el = document.getElementById('myVideosList');
+    if (!el) return;
+    const mine = Object.values(shortsData).filter(s => String(s.ownerId) === String(state.userId));
+    if (!mine.length) {
+      el.innerHTML = `<div style="color:#94a3b8; font-size:11px;">ابھی آپ نے کوئی ویڈیو اپلوڈ نہیں کی۔ Shorts ٹیب سے ویڈیو اپلوڈ کریں!</div>`;
+      return;
+    }
+    el.innerHTML = mine.map(s => `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:8px; border-radius:10px; margin-bottom:6px;">
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:800; color:#fde047; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(s.title)}</div>
+          <div style="font-size:10px; color:#38bdf8;">${escapeHTML(s.hashtags || "")}</div>
+          <div style="font-size:10px; color:#94a3b8;">👁️ ${s.views||0} • ❤️ ${s.likes||0} • 💬 ${(s.comments||[]).length}</div>
+        </div>
+        <button class="action-btn red" style="padding:6px 10px; font-size:10px; margin-left:6px;" onclick="deleteShortVideo('${escapeHTML(s.id)}')">🗑️ Delete</button>
+      </div>
+    `).join('');
   }
 
   function uploadShortVideo(e) {
-    const file=e.target.files&&e.target.files[0]; if(!file) return;
-    const title=document.getElementById('shortTitleInput').value.trim()||("My Short #"+Math.floor(Math.random()*99));
-    let tags=document.getElementById('shortTagsInput').value.trim()||"#GondalCoin #Shorts #Viral";
-    if(!tags.startsWith("#")) tags="#"+tags;
-    const reader=new FileReader();
-    reader.onload=(ev)=>{
-      const id="short_"+Date.now();
-      const ns={id,ownerId:String(state.userId),ownerName:state.userName||"Gondal",ownerAvatar:state.avatarUrl||"",title,hashtags:tags,videoUrl:ev.target.result,views:0,likes:0,shares:0,followers:state.followers||0,savedBy:[],social:state.social||{},comments:[],createdAt:Date.now()};
-      shortsData[id]=ns;
-      try{ const l=JSON.parse(localStorage.getItem("gondal_local_shorts_v16")||"[]"); l.unshift(ns); localStorage.setItem("gondal_local_shorts_v16",JSON.stringify(l.slice(0,10))); }catch(err){}
-      if(gunShorts) gunShorts.get(id).put(ns);
-      document.getElementById('shortTitleInput').value=""; document.getElementById('shortTagsInput').value="";
-      state.score+=1500; addCreatorXp(25); updateUI(); saveState(); closeShortsPopup();
-      showToast("🎬 Short اپلوڈ ہو گیا! +1,500 GND"); renderShortsFeed();
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("⚠️ ویڈیو 5MB سے بڑی ہے، مختصر کلپ استعمال کریں");
+    }
+    const title = document.getElementById('shortTitleInput').value.trim() || ("My Gondal Short #" + Math.floor(Math.random()*99));
+    let tags = document.getElementById('shortTagsInput').value.trim();
+    if (!tags) tags = "#GondalCoin #Shorts #Viral";
+    if (!tags.startsWith("#")) tags = "#" + tags;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const id = "short_" + Date.now();
+      const newShort = {
+        id,
+        ownerId: String(state.userId),
+        ownerName: state.userName || "Gondal",
+        ownerAvatar: state.avatarUrl || "",
+        title,
+        hashtags: tags,
+        videoUrl: ev.target.result,
+        views: 0,
+        likes: 0,
+        shares: 0,
+        followers: state.followers || 0,
+        savedBy: [],
+        social: state.social || {},
+        comments: [],
+        createdAt: Date.now()
+      };
+      shortsData[id] = newShort;
+      try {
+        const locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v13") || "[]");
+        locals.unshift(newShort);
+        localStorage.setItem("gondal_local_shorts_v13", JSON.stringify(locals.slice(0, 10)));
+      } catch(err){}
+      if (gunShorts) gunShorts.get(id).put(newShort);
+      document.getElementById('shortTitleInput').value = "";
+      document.getElementById('shortTagsInput').value = "";
+      state.score += 1500;
+      addCreatorXp(25);
+      updateUI(); saveState();
+      showToast("🎬 Short اپلوڈ ہو گیا! +1,500 GND اور +25 XP");
+      renderShortsFeed();
     };
     reader.readAsDataURL(file);
   }
+
   function deleteShortVideo(id) {
-    const s=shortsData[id]; if(!s) return;
-    if(String(s.ownerId)!==String(state.userId)) return showToast("⚠️ صرف اپنی ویڈیو ڈیلیٹ کریں");
+    const list = { ...shortsData };
+    const s = list[id];
+    if (!s) return;
+    if (String(s.ownerId) !== String(state.userId)) {
+      return showToast("⚠️ صرف اپنی ویڈیو ڈیلیٹ کر سکتے ہیں");
+    }
     delete shortsData[id];
-    try{ let l=JSON.parse(localStorage.getItem("gondal_local_shorts_v16")||"[]"); l=l.filter(x=>x.id!==id); localStorage.setItem("gondal_local_shorts_v16",JSON.stringify(l)); }catch(e){}
-    if(gunShorts) gunShorts.get(id).put({title:null,deleted:true});
-    showToast("🗑️ ویڈیو ڈیلیٹ ہو گئی!"); renderShortsFeed(); renderMyVideosList();
+    try {
+      let locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v13") || "[]");
+      locals = locals.filter(x => x.id !== id);
+      localStorage.setItem("gondal_local_shorts_v13", JSON.stringify(locals));
+    } catch(e){}
+    if (gunShorts) gunShorts.get(id).put({ title: null, deleted: true });
+    showToast("🗑️ ویڈیو ڈیلیٹ ہو گئی!");
+    renderShortsFeed();
+    renderMyVideosList();
   }
+
   function onShortPlay(id) {
-    const list={...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData};
-    const s=list[id]; if(!s) return;
-    s.views=(s.views||0)+1;
-    if(!state.viewedRewards) state.viewedRewards={};
-    if(!state.viewedRewards[id]){ state.viewedRewards[id]=true; state.score+=50; showToast("👁️ View Reward: +50 GND"); }
-    if(String(s.ownerId)===String(state.userId)){ state.score+=Math.round(50*getCreatorMultiplier()); addCreatorXp(2); }
-    if(gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({views:s.views});
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    const s = list[id];
+    if (!s) return;
+    s.views = (s.views || 0) + 1;
+    // Viewer reward once per video
+    if (!state.viewedRewards) state.viewedRewards = {};
+    if (!state.viewedRewards[id]) {
+      state.viewedRewards[id] = true;
+      state.score += 50;
+      showToast("👁️ ویڈیو دیکھنے کا انعام: +50 GND");
+    }
+    // Creator reward
+    const reward = Math.round(50 * getCreatorMultiplier());
+    if (String(s.ownerId) === String(state.userId)) {
+      state.score += reward;
+      addCreatorXp(2);
+    }
+    if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ views: s.views });
     updateUI(); saveState();
   }
-  function interactShort(id,action) {
-    const list={...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData};
-    const s=list[id]; if(!s) return;
-    const mult=getCreatorMultiplier();
-    if(action==='like'){ s.likes=(s.likes||0)+1; state.score+=Math.round(200*mult); addCreatorXp(5); showToast(`❤️ Like Reward: +${Math.round(200*mult)} GND`); if(gunShorts&&!id.startsWith("seed_")) gunShorts.get(id).put({likes:s.likes}); }
-    else if(action==='save'){ if(!state.savedShorts) state.savedShorts=[]; if(!state.savedShorts.includes(id)){state.savedShorts.push(id); state.score+=100; showToast("🔖 Saved! +100 GND");} }
-    else if(action==='share'){ s.shares=(s.shares||0)+1; state.score+=Math.round(1000*mult); addCreatorXp(10); showToast(`📤 Share Reward: +${Math.round(1000*mult)} GND`); const url=getTelegramRefUrl(); if(tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent("🎬 دیکھیں Gondal Coin Short: "+s.title)}`); if(gunShorts&&!id.startsWith("seed_")) gunShorts.get(id).put({shares:s.shares}); }
-    else if(action==='follow'){ if(!state.following) state.following=[]; if(!state.following.includes(String(s.ownerId))){ state.following.push(String(s.ownerId)); s.followers=(s.followers||0)+1; if(String(s.ownerId)===String(state.userId)){state.followers=(state.followers||0)+1; addCreatorXp(20);} state.score+=2000; showToast("👥 Follow! +2,000 GND"); if(gunShorts&&!id.startsWith("seed_")) gunShorts.get(id).put({followers:s.followers}); } }
+
+  function interactShort(id, action) {
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    const s = list[id];
+    if (!s) return;
+    const mult = getCreatorMultiplier();
+
+    if (action === 'like') {
+      s.likes = (s.likes || 0) + 1;
+      const reward = Math.round(200 * mult);
+      state.score += reward;
+      addCreatorXp(5);
+      showToast(`❤️ Like Reward: +${reward.toLocaleString()} GND`);
+      if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ likes: s.likes });
+    } else if (action === 'save') {
+      if (!state.savedShorts) state.savedShorts = [];
+      if (!state.savedShorts.includes(id)) {
+        state.savedShorts.push(id);
+        state.score += 100;
+        showToast("🔖 ویڈیو سیو ہو گئی! +100 GND");
+      } else {
+        showToast("پہلے ہی سیو ہے");
+      }
+    } else if (action === 'share') {
+      s.shares = (s.shares || 0) + 1;
+      const reward = Math.round(1000 * mult);
+      state.score += reward;
+      addCreatorXp(10);
+      showToast(`📤 Share Reward: +${reward.toLocaleString()} GND`);
+      const url = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}`;
+      if (tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent("🎬 دیکھیں Gondal Coin Short: " + s.title + " " + (s.hashtags||""))}`);
+      if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ shares: s.shares });
+    } else if (action === 'follow') {
+      if (!state.following) state.following = [];
+      if (!state.following.includes(String(s.ownerId))) {
+        state.following.push(String(s.ownerId));
+        s.followers = (s.followers || 0) + 1;
+        if (String(s.ownerId) === String(state.userId)) {
+          state.followers = (state.followers || 0) + 1;
+          addCreatorXp(20);
+        }
+        state.score += 2000;
+        showToast("👥 Follow مکمل! +2,000 GND");
+        if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ followers: s.followers });
+      } else {
+        showToast("آپ پہلے ہی اسے فالو کر چکے ہیں");
+      }
+    }
     updateUI(); saveState(); renderShortsFeed();
   }
-  function toggleCommentsSheet(id){ document.getElementById('tt-comments-'+id)?.classList.toggle('open'); }
-  function addShortComment(id) {
-    const inp=document.getElementById('tt-comment-input-'+id); const txt=inp?inp.value.trim():""; if(!txt) return;
-    const list={...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData};
-    const s=list[id]; if(!s) return;
-    s.comments=s.comments||[]; s.comments.push({user:state.userName||"Gondal",text:txt});
-    state.score+=Math.round(500*getCreatorMultiplier()); addCreatorXp(8);
-    showToast(`💬 Comment Reward: +${Math.round(500*getCreatorMultiplier())} GND`);
-    if(gunShorts&&!id.startsWith("seed_")) gunShorts.get(id).put({comments:s.comments});
-    inp.value=""; updateUI(); saveState(); renderShortsFeed();
-    setTimeout(()=>document.getElementById('tt-comments-'+id)?.classList.add('open'),50);
-  }
-  function claimViewerGift() {
-    const now=Date.now();
-    if(state.lastViewerGift && now-state.lastViewerGift<5*60*1000) return showToast(`⏳ اگلا گفٹ ${Math.ceil((5*60*1000-(now-state.lastViewerGift))/1000)}s بعد`);
-    const gift=[100,250,500,1000][Math.floor(Math.random()*4)];
-    state.score+=gift; state.lastViewerGift=now; addCreatorXp(5); showToast(`🎁 Viewer Gift: +${gift} GND`); updateUI(); saveState();
-  }
-  function openGiftModal(videoId) {
-    const ch=prompt("🎁 گفٹ:\n1 = 🌹 Rose (500 GND)\n2 = 🎁 Box (1,000 GND)\n3 = 👑 Crown (5,000 GND)");
-    if(!ch) return;
-    const gifts={"1":{name:"🌹 Rose",cost:500},"2":{name:"🎁 Box",cost:1000},"3":{name:"👑 Crown",cost:5000}};
-    const g=gifts[ch.trim()]; if(!g) return;
-    if(state.score<g.cost) return showToast("کافی GND نہیں");
-    state.score-=g.cost; addCreatorXp(15); showToast(`🎁 بھیجا: ${g.name}`); updateUI(); saveState();
-  }
-  function openShortsPopup(){ document.getElementById('shortsPopupOverlay').classList.add('open'); renderMyVideosList(); }
-  function closeShortsPopup(){ document.getElementById('shortsPopupOverlay').classList.remove('open'); }
 
-  // ================= REFERRAL SYSTEM =================
-  function getWebsiteRefUrl(){ return `${WEBSITE_BASE}&ref=${encodeURIComponent(state.userId)}`; }
-  function getTelegramRefUrl(){ return `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=ref_${state.userId}`; }
-  function updateReferralUI() {
-    const w=document.getElementById('websiteRefLinkTxt'), t=document.getElementById('telegramRefLinkTxt');
-    if(w) w.innerText=getWebsiteRefUrl(); if(t) t.innerText=getTelegramRefUrl();
-    const lvl=getRefLevel(), rate=getRefRate(), xpIn=(state.refXp||0)%150;
-    document.getElementById('refLevelTxt').innerText=lvl;
-    document.getElementById('refRateTxt').innerText=rate+"%";
-    document.getElementById('refCountTxt').innerText=(state.referrals||[]).length;
-    document.getElementById('refPoolTxt').innerText=Math.floor(state.refProfitPool||0).toLocaleString()+" GND";
-    document.getElementById('refXpFill').style.width=Math.max(8,Math.min(100,(xpIn/150)*100))+"%";
-    const listEl=document.getElementById('referralsList');
-    if(listEl){
-      if(!state.referrals||!state.referrals.length) listEl.innerHTML=`<div style="color:#94a3b8;font-size:11px">ابھی کوئی دوست مدعو نہیں کیا۔</div>`;
-      else listEl.innerHTML=state.referrals.map(r=>`<div style="display:flex;justify-content:space-between;background:rgba(255,255,255,0.05);padding:7px 9px;border-radius:10px;margin-bottom:5px">
-        <div><b style="color:#fde047;font-size:12px">👤 ${escapeHTML(r.name||"Friend")}</b><div style="font-size:10px;color:#38bdf8">Lvl ${r.level||1} • ${getRefRate()}%</div></div>
-        <div style="font-size:11px;color:#4ade80;font-weight:800">+${(r.earned||0).toLocaleString()} GND</div>
-      </div>`).join('');
+  function toggleCommentsSheet(id) {
+    const el = document.getElementById('tt-comments-' + id);
+    if (el) el.classList.toggle('open');
+  }
+
+  function addShortComment(id) {
+    const inp = document.getElementById('tt-comment-input-' + id);
+    const txt = inp ? inp.value.trim() : "";
+    if (!txt) return;
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    const s = list[id];
+    if (!s) return;
+    s.comments = s.comments || [];
+    s.comments.push({ user: state.userName || "Gondal", text: txt });
+    const reward = Math.round(500 * getCreatorMultiplier());
+    state.score += reward;
+    addCreatorXp(8);
+    showToast(`💬 Comment Reward: +${reward.toLocaleString()} GND`);
+    if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ comments: s.comments });
+    inp.value = "";
+    updateUI(); saveState(); renderShortsFeed();
+    setTimeout(() => { document.getElementById('tt-comments-' + id)?.classList.add('open'); }, 50);
+  }
+
+  // Viewer Gift Claim
+  function claimViewerGift() {
+    const now = Date.now();
+    if (state.lastViewerGift && now - state.lastViewerGift < 5 * 60 * 1000) {
+      const left = Math.ceil((5*60*1000 - (now - state.lastViewerGift)) / 1000);
+      return showToast(`⏳ اگلا گفٹ ${left} سیکنڈ بعد`);
+    }
+    const gifts = [100, 250, 500, 1000];
+    const gift = gifts[Math.floor(Math.random() * gifts.length)];
+    state.score += gift;
+    state.lastViewerGift = now;
+    addCreatorXp(5);
+    playTone(900, 'triangle', 0.2);
+    showToast(`🎁 Viewer Gift ملا: +${gift} GND!`);
+    updateUI(); saveState();
+  }
+
+  // Send Gift to Video Creator
+  function openGiftModal(videoId) {
+    const choice = prompt("🎁 گفٹ منتخب کریں:\n1 = 🌹 Rose (500 GND)\n2 = 🎁 Gift Box (1,000 GND)\n3 = 👑 Golden Crown (5,000 GND)\nنمبر لکھیں:");
+    if (!choice) return;
+    const gifts = { "1": { name: "🌹 Rose", cost: 500 }, "2": { name: "🎁 Gift Box", cost: 1000 }, "3": { name: "👑 Golden Crown", cost: 5000 } };
+    const g = gifts[choice.trim()];
+    if (!g) return showToast("غلط انتخاب");
+    if (state.score < g.cost) return showToast("کافی GND نہیں ہیں");
+    state.score -= g.cost;
+    addCreatorXp(15);
+    playTone(950, 'triangle', 0.25);
+    showToast(`🎁 آپ نے ${g.name} بھیجا! +15 XP اور خوشی مل گئی`);
+    updateUI(); saveState();
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    if (list[videoId] && String(list[videoId].ownerId) === String(state.userId)) {
+      state.score += g.cost;
+      showToast(`🎉 آپ کو اپنے ہی گفٹ سے ${g.name} واپس ملا!`);
+      updateUI(); saveState();
     }
   }
-  function copyWebsiteLink(){ navigator.clipboard.writeText(getWebsiteRefUrl()); showToast("📋 Website Link کاپی!"); }
-  function copyTelegramLink(){ navigator.clipboard.writeText(getTelegramRefUrl()); showToast("📋 Telegram Link کاپی!"); }
-  function shareWebsiteLink(){ const url=getWebsiteRefUrl(); if(tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent("🌐 Gondal Coin Website سے کھیلیں!")}`); else window.open(url,"_blank"); }
-  function shareTelegramLink(){ const url=getTelegramRefUrl(); if(tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent("✈️ Gondal Coin Telegram Bot کھیلیں!")}`); else window.open(url,"_blank"); }
-  function collectReferralProfit() {
-    const amt=Math.floor(state.refProfitPool||0);
-    if(amt<=0) return showToast("⏳ کوئی منافع جمع نہیں");
-    state.score+=amt; state.refProfitPool=0; showToast(`💰 Referral Profit: +${amt.toLocaleString()} GND`);
-    updateUI(); updateReferralUI(); saveState();
-  }
-  function simulateInviteeLevelUp() {
-    if(!state.referrals) state.referrals=[];
-    const names=["Hamza","Ali Raza","Usman","Ahmed","Bilal","Zain"];
-    let f=state.referrals.length?state.referrals[Math.floor(Math.random()*state.referrals.length)]:null;
-    if(!f){ f={name:names[Math.floor(Math.random()*names.length)]+" (Invited)",level:1,earned:0}; state.referrals.push(f); }
-    f.level=(f.level||1)+1;
-    const reward=Math.round((500+f.level*250)*(getRefRate()/100));
-    f.earned=(f.earned||0)+reward;
-    state.refProfitPool=(state.refProfitPool||0)+reward;
-    state.refXp=(state.refXp||0)+45;
-    showToast(`🎉 ${f.name} Lvl ${f.level}! +${reward} GND کمیشن`);
-    updateUI(); updateReferralUI(); saveState();
-  }
-  function listenReferralComms() {
-    if(!gun) return;
-    gun.get('gondal_ref_comm_v16').get(String(state.userId)).on((d)=>{
-      if(d&&d.time&&d.time>(state.lastCommTime||0)){
-        state.lastCommTime=d.time;
-        const comm=d.comm||100;
-        state.refProfitPool=(state.refProfitPool||0)+comm;
-        state.refXp=(state.refXp||0)+30;
-        showToast(`🎁 ${d.lastFrom||'دوست'} Lvl ${d.inviteeLvl||2}! +${comm} GND`);
-        updateReferralUI(); saveState();
-      }
-    });
-  }
-  function claimShareReward() {
-    const now=Date.now();
-    if(state.lastShareReward && now-state.lastShareReward<12*3600*1000) return showToast("اگلا انعام 12 گھنٹے بعد");
-    const url=getTelegramRefUrl();
-    if(tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent("🪙 Gondal Coin کھیلو اور 1050+ NFT کارڈز منٹ کرو!")}`);
-    state.score+=25000; state.lastShareReward=now; state.refXp=(state.refXp||0)+40;
-    showToast("🎉 +25,000 GND مل گئے!"); updateUI(); updateReferralUI(); saveState();
+
+  function syncProfileToGun() {
+    if (!gun) return;
+    try {
+      gun.get('gondal_profiles_v13').get(String(state.userId)).put({
+        name: state.userName || "Gondal",
+        avatar: state.avatarUrl || "",
+        bio: state.bio || "",
+        social: state.social || {},
+        followers: state.followers || 0,
+        creatorXp: state.creatorXp || 0,
+        score: state.score || 0
+      });
+    } catch(e){}
   }
 
-  // PROFILE & AUTH
-  function uploadProfilePic(e) {
-    const file=e.target.files&&e.target.files[0]; if(!file) return;
-    const r=new FileReader();
-    r.onload=(ev)=>{ const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); cv.width=140; cv.height=140; cv.getContext('2d').drawImage(img,0,0,140,140); state.avatarUrl=cv.toDataURL('image/jpeg',0.8); renderAvatar(); saveState(); showToast("🖼️ تصویر اپڈیٹ
+  // TAP
+  const tapCoin = document.getElementById('tapCoin');
+  tapCoin.addEventListener('pointerdown', (e) => {
+    if (state.energy < 1) return showToast("⚡ Energy ختم!");
+    const now = Date.now();
+    state.combo = (now - state.lastTapTime < 700) ? state.combo + 1 : 1;
+    state.lastTapTime = now;
+    const comboMult = Math.min(3, 1 + Math.floor(state.combo / 10) * 0.5);
+    const isCrit = state.combo >= 8 && Math.random() < 0.2;
+    let gain = Math.round(state.tapPower * comboMult);
+    if (isCrit) gain *= 5;
+    const oldSc = state.score;
+    state.score += gain; state.energy -= 1;
+    checkLevelUp(oldSc, state.score); updateUI();
+    playTone(isCrit ? 1150 : 540 + Math.min(300, state.combo * 15), isCrit ? 'sawtooth' : 'sine', 0.06);
+    if (navigator.vibrate) navigator.vibrate(isCrit ? 35 : 10);
+    if (isCrit) { document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 90); }
+    document.getElementById('comboTxt').innerText = `🔥 Combo: x${comboMult} (${state.combo})`;
+    const num = document.createElement('div');
+    num.className = isCrit ? 'floating-crit' : 'floating-num';
+    num.innerText = (isCrit ? 'CRIT +' : '+') + gain;
+    const rect = tapCoin.getBoundingClientRect();
+    num.style.left = ((e.clientX || rect.left + rect.width/2) - 15) + 'px';
+    num.style.top = ((e.clientY || rect.top + rect.height/2) - 20) + 'px';
+    document.body.appendChild(num); setTimeout(() => num.remove(), 850);
+    saveState();
+  });
+
+  setInterval(() => {
+    if (state.energy < state.maxEnergy) { state.energy = Math.min(state.maxEnergy, state.energy + state.rechargeRate); }
+    updatePassiveIncome(); checkHolds(); updateUI();
+  }, 1000);
+
+  function upgradeTap(){ if(state.score>=state.upgradeTapCost){ state.score-=state.upgradeTapCost; state.tapPower+=1; state.upgradeTapCost=Math.floor(state.upgradeTapCost*1.75); showToast("⚡ Tap Power +"+state.tapPower); updateUI(); renderNftCards(); saveState(); } }
+  function upgradeEnergy(){ if(state.score>=state.upgradeEnergyCost){ state.score-=state.upgradeEnergyCost; state.maxEnergy+=500; state.energy=state.maxEnergy; state.upgradeEnergyCost*=2; showToast("🔋 Max Energy: "+state.maxEnergy); updateUI(); saveState(); } }
+
+  function claimShareReward() {
+    const now = Date.now();
+    if (state.lastShareReward && now - state.lastShareReward < 12*3600*1000) return showToast("اگلا انعام 12 گھنٹے بعد");
+    const url = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=ref_${state.userId}`;
+    const text = `🪙 Gondal Coin کھیلو، Shorts اپلوڈ کرو، NFT منٹ کرو، 2.5m PvP اور HD Video Call کرو!`;
+    if (tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
+    else window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, "_blank");
+    state.score += 25000; state.lastShareReward = now;
+    playTone(950, 'triangle', 0.25);
+    showToast("🎉 Share Task مکمل! +25,000 GND مل گئے!");
+    updateUI(); saveState();
+  }
+
+  // HOLD
+  function selectHold(mins, mult, el) {
+    selectedHold = { mins, mult };
+    document.querySelectorAll('.hold-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function startHoldContract() {
+    const amt = parseInt(document.getElementById('holdAmountInput').value) || 0;
+    if (amt < 100) return showToast("کم از کم 100 GND لکھیں");
+    if (state.score < amt) return showToast("کافی GND نہیں");
+    state.score -= amt;
+    const endTime = Date.now() + selectedHold.mins * 60 * 1000;
+    const payout = Math.floor(amt * selectedHold.mult);
+    state.activeHolds.push({ id: Date.now(), amt, payout, endTime, mins: selectedHold.mins, mult: selectedHold.mult });
+    playTone(720, 'triangle', 0.15);
+    showToast(`⏳ ${selectedHold.mins}m Hold شروع! Payout: ${payout.toLocaleString()} GND`);
+    updateUI(); updateHoldUI(); saveState();
+  }
+  function checkHolds() {
+    if (!state.activeHolds || !state.activeHolds.length) return;
+    const now = Date.now(), left = [];
+    state.activeHolds.forEach(h => {
+      if (now >= h.endTime) {
+        state.score += h.payout; playTone(980, 'sine', 0.25);
+        showToast(`🎉 Hold مکمل! +${h.payout.toLocaleString()} GND`);
+      } else left.push(h);
+    });
+    if (left.length !== state.activeHolds.length) { state.activeHolds = left; saveState(); updateUI(); }
+    updateHoldUI();
+  }
+  function updateHoldUI() {
+    const wrap = document.getElementById('activeHoldsWrap'); if (!wrap) return;
+    if (!state.activeHolds || !state.activeHolds.length) { wrap.innerHTML = ""; return; }
+    const now = Date.now();
+    wrap.innerHTML = state.activeHolds.map(h => {
+      const rem = Math.max(0, Math.floor((h.endTime - now)/1000));
+      const m = String(Math.floor(rem/60)).padStart(2,'0'), s = String(rem%60).padStart(2,'0');
+      return `<div class="hold-card">
+        <div><b>⏳ Hold ${h.mins}m (${h.mult}x)</b><br><span style="color:#94a3b8;">Invested: ${h.amt.toLocaleString()} GND</span></div>
+        <div style="text-align:right;"><b style="color:#fde047;">⏱️ ${m}:${s}</b><br><span style="color:#4ade80;">+${h.payout.toLocaleString()}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  // PVP 2.5 MIN
+  let peer=null, conn=null, pvpActive=false, pvpMyTaps=0, pvpOppTaps=0, pvpTimeLeft=150, pvpInterval=null;
+  function fmtTime(sec){ const m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+  function resetPvPUI(t){
+    pvpMyTaps=0; pvpOppTaps=0; pvpTimeLeft=150;
+    document.getElementById('pvpMyScore').innerText=0; document.getElementById('pvpOppScore').innerText=0;
+    document.getElementById('pvpTimer').innerText="⏱️ 02:30"; document.getElementById('pvpProgress').style.width="100%";
+    document.getElementById('pvpStatus').innerText=t; document.getElementById('pvpTapBtn').disabled=true;
+  }
+  function getRoomPeerId(c){ return "gondal-pvp-v13-"+c.trim().toLowerCase().replace(/[^a-z0-9]/g,""); }
+  function hostPvP(){
+    const code=document.getElementById('pvpRoomInput').value; if(code.trim().length<3) return showToast("روم کوڈ لکھیں");
+    cleanupPeer(); resetPvPUI("روم بن رہا ہے (02:30)...");
+    try {
+      peer=new Peer(getRoomPeerId(code));
+      peer.on('open',()=>document.getElementById('pvpStatus').innerText=`🏠 روم تیار (${escapeHTML(code)})`);
+      peer.on('connection',(c)=>{ conn=c; setupConnection(); });
+    } catch(e){}
+  }
+  function joinPvP(){
+    const code=document.getElementById('pvpRoomInput').value; if(code.trim().length<3) return showToast("روم کوڈ لکھیں");
+    cleanupPeer(); resetPvPUI("جڑ رہے ہیں...");
+    try {
+      peer=new Peer();
+      peer.on('open',()=>{ conn=peer.connect(getRoomPeerId(code)); setupConnection(); });
+    } catch(e){}
+  }
+  function startBotPvP(){ cleanupPeer(); resetPvPUI("🤖 AI Bot 2.5m مقابلہ!"); startPvPBattle(true); }
+  function setupConnection(){
+    conn.on('open',()=>{ document.getElementById('pvpStatus').innerText="✅ جڑ گئے! 2.5 منٹ مقابلہ!"; startPvPBattle(false); });
+    conn.on('data',(d)=>{ if(d&&d.type==='tap'){ pvpOppTaps=Math.max(pvpOppTaps,d.taps||0); document.getElementById('pvpOppScore').innerText=pvpOppTaps; } });
+  }
+  function startPvPBattle(isBot){
+    pvpActive=true; pvpMyTaps=0; pvpOppTaps=0; pvpTimeLeft=150;
+    document.getElementById('pvpTapBtn').disabled=false;
+    clearInterval(pvpInterval);
+    pvpInterval=setInterval(()=>{
+      pvpTimeLeft--;
+      document.getElementById('pvpTimer').innerText="⏱️ " + fmtTime(Math.max(0,pvpTimeLeft));
+      document.getElementById('pvpProgress').style.width = Math.max(0,(pvpTimeLeft/150)*100) + "%";
+      if (isBot && pvpActive && pvpTimeLeft % 2 === 0) { pvpOppTaps += Math.floor(1+Math.random()*4); document.getElementById('pvpOppScore').innerText=pvpOppTaps; }
+      if(pvpTimeLeft<=0) endPvPBattle();
+    },1000);
+  }
+  function pvpTap(){ if(!pvpActive) return; pvpMyTaps++; document.getElementById('pvpMyScore').innerText=pvpMyTaps; playTone(620,'sine',0.04); if(conn&&conn.open) conn.send({type:'tap',taps:pvpMyTaps}); }
+  function endPvPBattle(){
+    pvpActive=false; clearInterval(pvpInterval); document.getElementById('pvpTapBtn').disabled=true;
+    let msg="";
+    if(pvpMyTaps>pvpOppTaps){ state.score+=10000; msg="🏆 2.5m جیت! +10,000 GND"; }
+    else if(pvpMyTaps<pvpOppTaps){ state.score+=1000; msg="😢 ہار، تسلی +1,000 GND"; }
+    else { state.score+=3000; msg="🤝 برابر! +3,000 GND"; }
+    showToast(msg); updateUI(); saveState();
+  }
+  function cleanupPeer(){ pvpActive=false; clearInterval(pvpInterval); if(conn){try{conn.close();}catch(e){}conn=null;} if(peer){try{peer.destroy();}catch(e){}peer=null;} }
+
+  // CHAT & CALL
+  let chatPeer = null, chatConn = null;
+  let localStream = null, remoteStream = null, activeCall = null, callTimer = null, callSeconds = 0;
+  let isAudioOnlyCall = false, currentFacing = 'user';
+  let pendingIncomingCall = null, pendingIncomingVideo = true;
+
+  function initChatPeer() {
+    if (chatPeer) return;
+    try {
+      const cleanId = state.chatId.replace(/[^a-zA-Z0-9\-]/g, "");
+      chatPeer = new Peer("gondal-chat-v13-" + cleanId);
+      chatPeer.on('open', () => {
+        document.getElementById('chatConnStatus').innerText = "🟢 آن لائن (" + state.chatId + ")۔ دوست کی ID ڈال کر Connect کریں";
+      });
+      chatPeer.on('connection', (c) => {
+        if (chatConn && chatConn.open) { try { chatConn.close(); } catch(e){} }
+        chatConn = c;
+        bindChatConnection(c, true);
+      });
+      chatPeer.on('call', (call) => {
+        pendingIncomingCall = call;
+        pendingIncomingVideo = call.metadata && call.metadata.video !== false;
+        document.getElementById('incomingIcon').innerText = pendingIncomingVideo ? "📹" : "🎙️";
+        document.getElementById('incomingTitle').innerText = pendingIncomingVideo ? "Incoming HD Video Call" : "Incoming Audio Call";
+        document.getElementById('incomingPeerTxt').innerText = "ID: " + (call.peer || "Friend");
+        document.getElementById('incomingModal').style.display = 'flex';
+        playTone(880, 'sine', 0.25);
+      });
+      chatPeer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          state.chatId = "GND-" + Math.floor(10000 + Math.random()*89999);
+          document.getElementById('myChatIdTxt').innerText = state.chatId;
+          chatPeer.destroy();
+          chatPeer = null;
+          initChatPeer();
+        }
+      });
+    } catch(e){}
+  }
+
+  function copyMyChatId() {
+    navigator.clipboard.writeText(state.chatId);
+    showToast("📋 آپ کی ID کاپی: " + state.chatId);
+  }
+
+  function connectChat() {
+    const target = document.getElementById('targetChatIdInput').value.trim().replace(/[^a-zA-Z0-9\-]/g, "");
+    if (!target) return showToast("دوست کی ID یا روم کوڈ لکھیں");
+    if (!chatPeer) initChatPeer();
+    if (chatConn && chatConn.open) { try { chatConn.close(); } catch(e){} }
+    const remotePeerId = target.startsWith("GND-") ? ("gondal-chat-v13-" + target) : ("gondal-chat-v13-" + target);
+    const c = chatPeer.connect(remotePeerId, { reliable: true });
+    chatConn = c;
+    bindChatConnection(c, false);
+    document.getElementById('chatConnStatus').innerText = "⏳ جڑ رہے ہیں...";
+  }
+
+  function bindChatConnection(c, isIncoming) {
+    c.on('open', () => {
+      document.getElementById('chatConnStatus').innerText = "✅ جڑ گئے! (" + c.peer.replace("gondal-chat-v13-", "") + ")";
+      showToast("✅ Chat جڑ گیا!");
+      if (isIncoming) addBubble("👋 دوست نے چیٹ سے جڑ گیا!", false);
+    });
+    c.on('data', (data) => {
+      if (!data) return;
+      if (data.type === 'msg') addBubble(data.text, false);
+      if (data.type === 'img') addBubbleImage(data.dataUrl, false);
+    });
+    c.on('close', () => {
+      document.getElementById('chatConnStatus').innerText = "❌ دوست سے کنکشن بند ہو گیا";
+    });
+  }
+
+  function addBubble(text, isMe) {
+    const box = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (isMe ? 'me' : 'them');
+    div.innerText = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+  function addBubbleImage(dataUrl, isMe) {
+    const box = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (isMe ? 'me' : 'them');
+    const img = document.createElement('img');
+    img.src = dataUrl;
+    div.appendChild(img);
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendChatMsg() {
+    const inp = document.getElementById('chatMsgInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    if (!chatConn || !chatConn.open) return showToast("پہلے دوست کی ID سے Connect کریں");
+    chatConn.send({ type: 'msg', text: txt });
+    addBubble(txt, true);
+    inp.value = "";
+    playTone(680, 'sine', 0.06);
+  }
+
+  function sendChatPhoto(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!chatConn || !chatConn.open) return showToast("پہلے دوست سے Connect کریں");
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target.result;
+      chatConn.send({ type: 'img', dataUrl });
+      addBubbleImage(dataUrl, true);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function getMediaStream(video) {
+    const constraints = {
+      audio: true,
+      video: video ? { facingMode: currentFacing, width: { ideal: 1280 }, height: { ideal: 720 } } : false
+    };
+    return await navigator.mediaDevices.getUserMedia(constraints);
+  }
+
+  async function startCall(video) {
+    if (!chatConn || !chatConn.open) return showToast("پہلے دوست کی ID سے Connect کریں");
+    try {
+      isAudioOnlyCall = !video;
+      localStream = await getMediaStream(video);
+      showCallUI();
+      document.getElementById('localVideo').srcObject = localStream;
+      const call = chatPeer.call(chatConn.peer, localStream, { metadata: { video } });
+      activeCall = call;
+      call.on('stream', (remote) => {
+        remoteStream = remote;
+        document.getElementById('remoteVideo').srcObject = remote;
+        document.getElementById('remoteVideo').style.display = 'block';
+      });
+      call.on('close', endCall);
+      startCallTimer();
+    } catch (err) {
+      showToast("❌ Camera/Mic permission درکار ہے: " + err.name);
+    }
+  }
+
+  function startVideoCall() { startCall(true); }
+  function startAudioCall() { startCall(false); }
+
+  async function acceptIncomingCall() {
+    document.getElementById('incomingModal').style.display = 'none';
+    if (!pendingIncomingCall) return;
+    try {
+      isAudioOnlyCall = !pendingIncomingVideo;
+      localStream = await getMediaStream(pendingIncomingVideo);
+      showCallUI();
+      document.getElementById('localVideo').srcObject = localStream;
+      activeCall = pendingIncomingCall;
+      activeCall.answer(localStream);
+      activeCall.on('stream', (remote) => {
+        remoteStream = remote;
+        document.getElementById('remoteVideo').srcObject = remote;
+        document.getElementById('remoteVideo').style.display = 'block';
+      });
+      activeCall.on('close', endCall);
+      pendingIncomingCall = null;
+      startCallTimer();
+    } catch (err) {
+      showToast("❌ Mic/Camera permission denied");
+      pendingIncomingCall = null;
+    }
+  }
+
+  function rejectIncomingCall() {
+    document.getElementById('incomingModal').style.display = 'none';
+    if (pendingIncomingCall) { try { pendingIncomingCall.close(); } catch(e){} }
+    pendingIncomingCall = null;
+  }
+
+  function showCallUI() {
+    document.getElementById('callOverlay').classList.add('active');
+    document.getElementById('remoteVideo').style.display = 'block';
+  }
+
+  function startCallTimer() {
+    callSeconds = 0;
+    clearInterval(callTimer);
+    callTimer = setInterval(() => {
+      callSeconds++;
+      const m = String(Math.floor(callSeconds/60)).padStart(2,'0');
+      const s = String(callSeconds%60).padStart(2,'0');
+      document.getElementById('callTimerTxt').innerText = `🔴 LIVE ${m}:${s}`;
+    }, 1000);
+  }
+
+  function toggleMic() {
+    if (!localStream) return;
+    const track = localStream.getAudioTracks()[0];
+    if (track) { track.enabled = !track.enabled; showToast(track.enabled ? "🎤 Mic On" : "🔇 Mic Muted"); }
+  }
+  function toggleCam() {
+    if (!localStream) return;
+    const track = localStream.getVideoTracks()[0];
+    if (track) { track.enabled = !track.enabled; showToast(track.enabled ? "📷 Camera On" : "🚫 Camera Off"); }
+  }
+  function switchCamera() {
+    if (!localStream || isAudioOnlyCall) return;
+    currentFacing = currentFacing === 'user' ? 'environment' : 'user';
+    showToast("🔄 Camera: " + currentFacing);
+  }
+  function endCall() {
+    clearInterval(callTimer);
+    if (activeCall) { try { activeCall.close(); } catch(e){} activeCall = null; }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    if (remoteStream) { remoteStream.getTracks().forEach(t => t.stop()); remoteStream = null; }
+    document.getElementById('callOverlay').classList.remove('active');
+    document.getElementById('localVideo').srcObject = null;
+    document.getElementById('remoteVideo').srcObject = null;
+  }
+
+  // TRADE CHART
+  let prices = [], currentPrice = 0.0030;
+  function initTradeChart() {
+    for(let i=0;i<24;i++) prices.push(currentPrice * (0.85 + Math.random()*0.3));
+    drawTradeChart();
+    setInterval(() => {
+      const delta = (Math.random() - 0.47) * 0.00018;
+      currentPrice = Math.max(0.0005, currentPrice + delta);
+      prices.push(currentPrice); if(prices.length > 24) prices.shift();
+      document.getElementById('gndPriceTxt').innerText = "$" + currentPrice.toFixed(4);
+      document.getElementById('gndChangeTxt').innerText = (delta>=0?"+":"") + (delta/currentPrice*100).toFixed(1) + "%";
+      drawTradeChart();
+    }, 3500);
+  }
+  function drawTradeChart() {
+    const cv = document.getElementById('tradeChart'); if(!cv) return;
+    const ctx = cv.getContext('2d'), w=cv.width, h=cv.height;
+    ctx.clearRect(0,0,w,h);
+    const min = Math.min(...prices), max = Math.max(...prices), range = (max-min)||0.0001;
+    ctx.beginPath(); ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2.5;
+    prices.forEach((p,i) => {
+      const x = (i/(prices.length-1))*w, y = h - ((p-min)/range)*(h-24) - 12;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    const grad = ctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,"rgba(74,222,128,0.35)"); grad.addColorStop(1,"rgba(74,222,128,0)");
+    ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+  }
+  function tradeGND(type) {
+    const amt = parseInt(document.getElementById('tradeAmountInput').value) || 0;
+    if (amt <= 0) return showToast("مقدار درج کریں");
+    if (type === 'buy') {
+      const costTon = amt * currentPrice / 0.1;
+      if (state.tonBalance < costTon) return showToast("TON کم ہے");
+      state.tonBalance -= costTon; state.score += amt;
+      showToast(`🟢 ${amt} GND خریدے گئے!`);
+    } else {
+      if (state.score < amt) return showToast("GND کم ہے");
+      state.score -= amt; state.tonBalance += amt * currentPrice / 0.1;
+      showToast(`🔴 ${amt} GND فروخت!`);
+    }
+    updateUI(); saveState();
+  }
+
+  // SPIN
+  const SPIN_PRIZES = [100, 250, 500, 1000, 2000, 5000, 10000];
+  const SPIN_COLORS = ["#ef4444","#f59e0b","#10b981","#3b82f6","#8b5cf6","#ec4899","#fbbf24"];
+  let isSpinning = false;
+  function initSpinWheel() {
+    const canvas = document.getElementById('spinCanvas'); if(!canvas) return;
+    const ctx = canvas.getContext('2d'), size=210, c=size/2, r=size/2-4, arc=(2*Math.PI)/SPIN_PRIZES.length;
+    for(let i=0;i<SPIN_PRIZES.length;i++){
+      const start=i*arc, end=start+arc;
+      ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,r,start,end); ctx.fillStyle=SPIN_COLORS[i]; ctx.fill(); ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
+      ctx.save(); ctx.translate(c,c); ctx.rotate(start+arc/2); ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.font="bold 12px sans-serif"; ctx.fillText(SPIN_PRIZES[i], r-14, 5); ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(c,c,22,0,2*Math.PI); ctx.fillStyle="#0f172a"; ctx.fill(); ctx.strokeStyle="#fbbf24"; ctx.lineWidth=3; ctx.stroke();
+  }
+  function spinWheel() {
+    if (isSpinning) return;
+    const now = Date.now(), cd = 6*3600*1000;
+    if (state.lastSpin && now - state.lastSpin < cd) { const l=cd-(now-state.lastSpin); return showToast(`⏳ اگلا اسپن ${Math.floor(l/3600000)}h ${Math.floor((l%3600000)/60000)}m بعد`); }
+    isSpinning = true; document.getElementById('spinBtn').disabled = true;
+    const winIdx = Math.floor(Math.random()*SPIN_PRIZES.length), prize = SPIN_PRIZES[winIdx], arcDeg = 360/SPIN_PRIZES.length;
+    const targetAngle = 360*5 + (360 - (winIdx*arcDeg + arcDeg/2));
+    document.getElementById('spinCanvas').style.transform = `rotate(${targetAngle}deg)`;
+    setTimeout(() => {
+      state.score += prize; state.lastSpin = Date.now(); updateUI(); saveState(); isSpinning=false;
+      document.getElementById('spinBtn').disabled = false; playTone(900, 'triangle', 0.2); showToast(`🎉 مبارک! +${prize.toLocaleString()} GND`);
+    }, 4300);
+  }
+
+  // LEADERBOARD
+  let gun=null, lbData={};
+  const SEED_PLAYERS=[{id:"s1",name:"Ehsan Gondal (PK)",score:125000},{id:"s2",name:"Hamza Khan (PK)",score:84000},{id:"s3",name:"Ahmed Al-Saud (SA)",score:62000}];
+  function initLeaderboard(){
+    try {
+      gun = Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
+      gun.get('gondal_lb_v13').map().on((d,k)=>{ if(d&&d.name&&typeof d.score==='number'){ lbData[k]={id:k,name:String(d.name).slice(0,20),score:d.score}; renderLeaderboard(); } });
+    } catch(e){}
+    syncLeaderboard(); renderLeaderboard();
+  }
+  let lbTimer=null;
+  function syncLeaderboard(){ if(!gun) return; clearTimeout(lbTimer); lbTimer=setTimeout(()=>gun.get('gondal_lb_v13').get(String(state.userId)).put({name:state.userName||"Gondal",score:state.score,updated:Date.now()}),2000); }
+  function renderLeaderboard(){
+    const el=document.getElementById('leaderboardList'); if(!el) return;
+    const map={}; SEED_PLAYERS.forEach(p=>map[p.id]=p); Object.values(lbData).forEach(p=>map[p.id]=p);
+    map[String(state.userId)]={id:String(state.userId),name:(state.userName||"Gondal")+" (آپ)",score:state.score};
+    const sorted=Object.values(map).sort((a,b)=>b.score-a.score);
+    el.innerHTML=sorted.map((p,i)=>{
+      const me=p.id===String(state.userId), m=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+      return `<div class="lb-row ${me?'me':''}"><div class="lb-rank">${m}</div><div class="lb-name">${escapeHTML(p.name)}</div><div class="lb-score">${p.score.toLocaleString()} GND</div></div>`;
+    }).join('');
+  }
+
+  // FIREBASE AUTH
+  async function realGoogleAuth() {
+    if (!firebaseAuth) return showToast("⚠️ Firebase لوڈ نہیں ہوا");
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      const res = await firebaseAuth.signInWithPopup(provider);
+      if (res && res.user) {
+        handleFirebaseUser(res.user);
+        playTone(920, 'triangle', 0.2);
+        showToast("✅ Gmail سے لاگ اِن ہو گیا!");
+      }
+    } catch (err) {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await firebaseAuth.signInWithRedirect(provider);
+      } catch (e2) {
+        showToast("❌ Google Auth Error: " + err.code);
+      }
+    }
+  }
+
+  async function realEmailAuth() {
+    const email = document.getElementById('emailInput').value.trim();
+    const pass = document.getElementById('emailPassInput').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("درست Gmail لکھیں");
+    if (pass.length < 6) return showToast("پاس ورڈ 6+ حروف کا ہو");
+    if (!firebaseAuth) return showToast("Firebase Auth تیار نہیں");
+    try {
+      const cred = await firebaseAuth.signInWithEmailAndPassword(email, pass).catch(async (err) => {
+        if (err.code === 'auth/user-not-found') return await firebaseAuth.createUserWithEmailAndPassword(email, pass);
+        throw err;
+      });
+      if (cred && cred.user && !cred.user.emailVerified) {
+        await cred.user.sendEmailVerification();
+        showToast("📧 Verification Link Gmail پر بھیج دیا گیا!");
+      } else showToast("✅ Gmail Verified Login!");
+      state.email = email;
+      handleFirebaseUser(cred.user);
+      saveState();
+    } catch (err) { showToast("❌ Auth Error: " + err.code); }
+  }
+
+  async function sendRealPhoneOTP() {
+    const phone = document.getElementById('phoneInput').value.trim();
+    if (!/^\+?[0-9\s\-]{8,18}$/.test(phone)) return showToast("+92... کے ساتھ نمبر لکھیں");
+    if (!firebaseAuth) return showToast("Firebase Auth تیار نہیں");
+    try {
+      if (!window.recaptchaVerifier) window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+      confirmationResult = await firebaseAuth.signInWithPhoneNumber(phone, window.recaptchaVerifier);
+      state.phone = phone;
+      showToast("📲 Real SMS OTP بھیج دیا گیا!");
+    } catch (err) { showToast("❌ SMS Error: " + err.code); }
+  }
+
+  async function verifyRealPhoneOTP() {
+    const code = document.getElementById('otpCodeInput').value.trim();
+    if (code.length !== 6) return showToast("6 ہندسی OTP لکھیں");
+    if (!confirmationResult) return showToast("پہلے SMS OTP بھیجیں");
+    try {
+      const res = await confirmationResult.confirm(code);
+      handleFirebaseUser(res.user);
+      showToast("✅ Phone Verified!");
+      saveState();
+    } catch (err) { showToast("❌ غلط OTP"); }
+  }
+
+  // TOTP
+  function getTotpUri() {
+    return `otpauth://totp/GondalCoin:${encodeURIComponent(state.userName || 'Gondal')}?secret=${state.totpSecret}&issuer=GondalCoin`;
+  }
+  function renderTotpQR() {
+    const secEl = document.getElementById('totpSecretTxt'), qrEl = document.getElementById('totpQrImg');
+    if (secEl) secEl.innerText = state.totpSecret;
+    if (qrEl) qrEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(getTotpUri());
+  }
+  function copyTotpKeyOnly() { navigator.clipboard.writeText(state.totpSecret); showToast("📋 Copy Secret: " + state.totpSecret); }
+  function copyTotpUri() { navigator.clipboard.writeText(getTotpUri()); showToast("🔗 URI کاپی ہو گیا"); }
+  async function showLiveTotp() {
+    try { const code = await generateTOTP(state.totpSecret); showToast("🔐 Live 2FA Code: " + code); } catch(e){ showToast("WebCrypto error"); }
+  }
+  async function verifyTotpCode() {
+    const inp = document.getElementById('totpCodeInput').value.trim();
+    if (inp.length !== 6) return showToast("6 ہندسی Authenticator کوڈ لکھیں");
+    try {
+      const valid = await generateTOTP(state.totpSecret);
+      if (inp === valid) {
+        state.totpEnabled = true; saveState(); updateUI();
+        playTone(920, 'triangle', 0.2);
+        showToast("🔐 Real 2FA Enable ہو گیا!");
+      } else showToast("❌ کوڈ غلط! Live Code دیکھیں");
+    } catch(e){ showToast("TOTP error"); }
+  }
+
+  function saveWallet() {
+    const val = document.getElementById('walletInput').value.trim();
+    if (val.length < 10) return showToast("درست TON Wallet لکھیں");
+    state.wallet = val; saveState(); showToast("💎 TON Wallet محفوظ!");
+  }
+
+  function switchTab(tab, el, isTop){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.nav-item-center').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.top-q-btn').forEach(t=>t.classList.remove('active-top'));
+
+    document.getElementById('view-'+tab).classList.add('active');
+    if (isTop) { if(el) el.classList.add('active-top'); }
+    else { if (el) el.classList.add('active'); }
+    if(tab==='rank') renderLeaderboard();
+    if(tab==='shorts') { renderShortsFeed(); renderMyVideosList(); }
+    if(tab==='nft') renderNftCards();
+    if(tab==='trade') { drawTradeChart(); updateHoldUI(); }
+    if(tab==='account') { renderTotpQR(); renderAvatar(); renderMyVideosList(); }
+    if(tab==='chat') initChatPeer();
+    if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  }
+  function showToast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+
+  loadState();
+</script>
+</body>
+</html>
