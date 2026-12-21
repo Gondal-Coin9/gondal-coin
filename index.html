@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Gondal Coin v12 - Shorts Center, Top Bar & Pro UI</title>
+<title>Gondal Coin v13 - TikTok Shorts, Gifts & Creator Levels</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
@@ -14,19 +14,19 @@
   body { background: radial-gradient(circle at top, #1e1b4b 0%, #070a12 100%); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; transition: transform 0.05s; }
   body.shake { transform: translate(3px, 3px); }
 
-  /* Main Header */
+  /* Header */
   .header { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.06); gap: 6px; }
   .user-info { display: flex; align-items: center; gap: 7px; min-width: 0; cursor: pointer; }
   .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #b45309); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 15px; border: 2px solid #fde047; flex-shrink: 0; overflow: hidden; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .user-text { min-width: 0; }
-  .user-name { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
+  .user-name { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
   .rank-badge { font-size: 10px; color: #fbbf24; background: rgba(251,191,36,0.15); padding: 1px 6px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.3); display: inline-block; }
   .level-pill { background: rgba(255,255,255,0.1); padding: 5px 9px; border-radius: 14px; font-size: 11px; font-weight: bold; color: #fde047; border: 1px solid rgba(253,224,71,0.3); white-space: nowrap; }
 
-  /* Top Quick Bar (5 options moved up) */
+  /* Top Quick Bar */
   .top-quick-bar { display: flex; justify-content: space-around; align-items: center; padding: 6px 8px; background: rgba(15,23,42,0.85); border-bottom: 1px solid rgba(255,255,255,0.08); gap: 5px; }
-  .top-q-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 2px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #cbd5e1; font-size: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .top-q-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 2px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #cbd5e1; font-size: 10px; font-weight: 700; cursor: pointer; }
   .top-q-btn .icon { font-size: 16px; margin-bottom: 1px; }
   .top-q-btn.active-top { background: rgba(251,191,36,0.22); border-color: #fbbf24; color: #fde047; box-shadow: 0 0 10px rgba(251,191,36,0.25); }
 
@@ -34,16 +34,14 @@
   .view { display: none; width: 100%; flex-direction: column; align-items: center; }
   .view.active { display: flex; }
 
-  /* Tap View */
+  /* Tap */
   .balance-section { text-align: center; margin-top: 2px; }
   .balance-label { font-size: 11px; color: #94a3b8; letter-spacing: 1px; }
   .balance-amount { font-size: 40px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 22px rgba(251,191,36,0.5); display: flex; align-items: center; justify-content: center; gap: 7px; }
   .coin-mini { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef08a, #d97706); display: inline-flex; align-items: center; justify-content: center; color: #451a03; font-weight: 900; font-size: 17px; box-shadow: 0 0 12px #f59e0b; }
-
   .combo-bar-wrap { width: 100%; display: flex; justify-content: space-between; align-items: center; margin: 6px 0; padding: 7px 11px; background: rgba(255,255,255,0.06); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
   .combo-txt { font-size: 12px; font-weight: 800; color: #38bdf8; }
   .passive-collect-btn { background: linear-gradient(135deg,#4ade80,#16a34a); color:#000; border:none; padding:6px 11px; border-radius:9px; font-size: 11px; font-weight:900; cursor:pointer; }
-
   .tap-area { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 245px; }
   .tap-coin { width: min(68vw, 255px); height: min(68vw, 255px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 50%, #92400e 100%); border: 8px solid #fef9c3; box-shadow: 0 0 60px rgba(245,158,11,0.85), inset 0 0 30px rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 86px; font-weight: 900; color: #451a03; cursor: pointer; transition: transform 0.05s ease; animation: pulseGlow 2s infinite alternate; }
   .tap-coin:active { transform: scale(0.88); }
@@ -51,7 +49,6 @@
   .floating-num { position: absolute; font-size: 30px; font-weight: 900; color: #fef08a; pointer-events: none; animation: floatUp 0.75s ease-out forwards; text-shadow: 0 2px 10px #000; z-index: 10; }
   .floating-crit { position: absolute; font-size: 40px; font-weight: 900; color: #f43f5e; pointer-events: none; animation: floatUp 0.9s ease-out forwards; text-shadow: 0 0 15px #fde047; z-index: 12; }
   @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.9); } 100% { opacity: 0; transform: translateY(-100px) scale(1.45); } }
-
   .energy-wrap { width: 100%; background: rgba(255,255,255,0.07); border-radius: 14px; padding: 8px 12px; margin-top: 4px; border: 1px solid rgba(255,255,255,0.1); }
   .energy-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; font-weight: 600; }
   .energy-bar-bg { width: 100%; height: 7px; background: rgba(0,0,0,0.45); border-radius: 10px; overflow: hidden; }
@@ -94,7 +91,7 @@
   .hold-card { width: 100%; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.35); border-radius: 11px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
 
   /* Chat & Call */
-  .chat-box { width: 100%; height: 230px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 7px; }
+  .chat-box { width: 100%; height: 220px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 7px; }
   .bubble { max-width: 82%; padding: 7px 10px; border-radius: 14px; font-size: 12px; line-height: 1.4; word-break: break-word; }
   .bubble.me { align-self: flex-end; background: linear-gradient(135deg,#2563eb,#1d4ed8); color: #fff; }
   .bubble.them { align-self: flex-start; background: rgba(255,255,255,0.12); color: #f1f5f9; }
@@ -110,23 +107,54 @@
   .incoming-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2500; display: none; align-items: center; justify-content: center; padding: 20px; }
   .incoming-box { background: #1e293b; border: 2px solid #fbbf24; border-radius: 18px; padding: 20px; text-align: center; width: 100%; max-width: 320px; }
 
-  /* Shorts / Reels */
-  .short-card { width: 100%; background: rgba(15,23,42,0.92); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
-  .short-video-wrap { position: relative; width: 100%; height: 310px; background: #000; display: flex; align-items: center; justify-content: center; }
-  .short-video-wrap video { width: 100%; height: 100%; object-fit: cover; }
-  .short-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); padding: 3px 8px; border-radius: 10px; font-size: 10px; color: #fde047; font-weight: 800; }
-  .short-meta { padding: 9px 10px; }
-  .short-author-row { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
-  .short-avatar { width: 30px; height: 30px; border-radius: 50%; background: #fbbf24; color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 12px; }
-  .short-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .short-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 6px; }
-  .short-stats { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-bottom: 7px; }
-  .short-actions { display: flex; gap: 5px; }
-  .short-act-btn { flex: 1; padding: 7px 4px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.07); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
-  .short-act-btn.liked { background: rgba(244,63,94,0.25); border-color: #f43f5e; color: #fda4af; }
-  .short-act-btn.followed { background: rgba(74,222,128,0.22); border-color: #4ade80; color: #86efac; }
-  .short-comments-box { margin-top: 6px; background: rgba(0,0,0,0.35); border-radius: 10px; padding: 7px; font-size: 11px; display: none; }
-  .short-comment-item { border-bottom: 1px solid rgba(255,255,255,0.07); padding: 4px 0; color: #cbd5e1; }
+  /* ================= TIKTOK STYLE SHORTS UI ================= */
+  .tt-top-tabs { display: flex; width: 100%; justify-content: center; align-items: center; gap: 16px; padding: 4px 0 8px; position: relative; }
+  .tt-tab { font-size: 13px; font-weight: 800; color: #94a3b8; cursor: pointer; position: relative; padding-bottom: 4px; }
+  .tt-tab.active { color: #fff; }
+  .tt-tab.active::after { content: ""; position: absolute; bottom: 0; left: 20%; width: 60%; height: 3px; background: #f43f5e; border-radius: 2px; }
+  .tt-search-row { display: flex; gap: 6px; width: 100%; margin-bottom: 8px; }
+  .tt-search-row input { flex: 1; padding: 8px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: #fff; font-size: 12px; }
+  .tt-feed { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .tt-card { position: relative; width: 100%; height: 440px; background: #000; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 8px 25px rgba(0,0,0,0.6); }
+  .tt-card video { width: 100%; height: 100%; object-fit: cover; }
+  .tt-top-overlay { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 5; pointer-events: none; }
+  .tt-pill { background: rgba(0,0,0,0.55); padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: 800; color: #fde047; pointer-events: auto; }
+  .tt-del-btn { background: rgba(220,38,38,0.85); border: none; color: #fff; padding: 4px 9px; border-radius: 10px; font-size: 10px; font-weight: 800; cursor: pointer; pointer-events: auto; }
+
+  /* Right Vertical Actions */
+  .tt-right-bar { position: absolute; right: 8px; bottom: 75px; display: flex; flex-direction: column; align-items: center; gap: 13px; z-index: 6; }
+  .tt-act-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px #000; cursor: pointer; }
+  .tt-act-icon { width: 38px; height: 38px; border-radius: 50%; background: rgba(15,23,42,0.65); border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 2px; backdrop-filter: blur(4px); }
+  .tt-act-icon.liked { background: rgba(244,63,94,0.85); border-color: #fda4af; }
+  .tt-avatar-wrap { position: relative; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #fff; background: #fbbf24; color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: visible; margin-bottom: 4px; }
+  .tt-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .tt-follow-plus { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); background: #f43f5e; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 8px; border: 1px solid #fff; white-space: nowrap; font-weight: 900; }
+  .tt-follow-plus.followed { background: #16a34a; }
+
+  /* Bottom Left Info */
+  .tt-bottom-left { position: absolute; left: 10px; bottom: 78px; max-width: 68%; z-index: 6; text-shadow: 0 1px 5px #000; }
+  .tt-author-line { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+  .tt-author-name { font-size: 14px; font-weight: 900; color: #fff; }
+  .tt-lvl-badge { font-size: 9px; background: linear-gradient(135deg,#fbbf24,#d97706); color: #000; padding: 1px 6px; border-radius: 8px; font-weight: 900; }
+  .tt-caption { font-size: 12px; color: #f1f5f9; line-height: 1.35; margin-bottom: 4px; }
+  .tt-hashtags { font-size: 12px; color: #38bdf8; font-weight: 800; margin-bottom: 5px; word-break: break-word; }
+  .tt-social-links { display: flex; gap: 5px; margin-top: 4px; }
+  .tt-soc-btn { padding: 2px 7px; border-radius: 8px; font-size: 10px; font-weight: 800; text-decoration: none; color: #fff; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25); }
+
+  /* Bottom Floating Stats Bar (like Screenshot 2 pink bar) */
+  .tt-stats-pink { position: absolute; bottom: 10px; left: 10px; right: 10px; background: linear-gradient(90deg, #f43f5e, #ec4899); border-radius: 12px; padding: 7px 12px; display: flex; justify-content: space-around; align-items: center; font-size: 12px; font-weight: 900; color: #fff; z-index: 6; box-shadow: 0 4px 15px rgba(244,63,94,0.45); }
+  .tt-stats-pink span { display: flex; align-items: center; gap: 4px; }
+
+  /* Comments Drawer inside card */
+  .tt-comments-sheet { position: absolute; inset: 0; background: rgba(2,6,23,0.94); z-index: 20; display: none; flex-direction: column; padding: 12px; }
+  .tt-comments-sheet.open { display: flex; }
+  .tt-comments-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .tt-comment-row { background: rgba(255,255,255,0.08); padding: 6px 9px; border-radius: 10px; font-size: 12px; }
+
+  /* Viewer Gift Box Popup */
+  .viewer-gift-bar { width: 100%; background: linear-gradient(135deg, rgba(251,191,36,0.18), rgba(236,72,153,0.18)); border: 1px solid #fbbf24; border-radius: 14px; padding: 9px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .viewer-gift-bar b { font-size: 12px; color: #fde047; }
+  .viewer-gift-bar span { font-size: 10px; color: #cbd5e1; display: block; }
 
   /* Spin */
   .wheel-wrap { position: relative; width: 220px; height: 220px; margin: 6px auto; display: flex; align-items: center; justify-content: center; }
@@ -139,45 +167,20 @@
   .lb-name { flex: 1; font-weight: 700; font-size: 12px; text-align: left; padding-left: 6px; }
   .lb-score { font-weight: 900; color: #4ade80; font-size: 12px; }
 
-  /* Bottom Nav with Prominent Center Shorts Button */
+  /* Bottom Nav */
   .bottom-nav { position: relative; display: flex; background: #0b1120; border-top: 1px solid rgba(255,255,255,0.14); padding: 6px 4px 8px; justify-content: space-around; align-items: flex-end; z-index: 100; }
-  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 2px; border-radius: 12px; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 2px; border-radius: 12px; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; }
   .nav-item .icon { font-size: 20px; margin-bottom: 2px; }
   .nav-item.active { color: #fbbf24; background: rgba(251,191,36,0.14); }
-
-  /* Center Elevated Shorts Button */
   .nav-item-center { position: relative; flex: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
-  .center-shorts-circle {
-    width: 62px; height: 62px; border-radius: 50%;
-    background: linear-gradient(135deg, #f43f5e, #fbbf24 55%, #ec4899);
-    border: 3px solid #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px;
-    margin-top: -32px;
-    box-shadow: 0 0 25px rgba(244,63,94,0.85), 0 0 40px rgba(251,191,36,0.55);
-    animation: shortsPulse 1.8s infinite alternate;
-    transition: transform 0.1s;
-  }
+  .center-shorts-circle { width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(135deg, #f43f5e, #fbbf24 55%, #ec4899); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-top: -32px; box-shadow: 0 0 25px rgba(244,63,94,0.85), 0 0 40px rgba(251,191,36,0.55); animation: shortsPulse 1.8s infinite alternate; }
   .nav-item-center:active .center-shorts-circle { transform: scale(0.92); }
-  .center-shorts-label {
-    margin-top: 4px;
-    font-size: 11px; font-weight: 900;
-    color: #fde047;
-    text-shadow: 0 0 8px rgba(251,191,36,0.8);
-  }
-  .nav-item-center.active .center-shorts-circle {
-    border-color: #fde047;
-    box-shadow: 0 0 35px #f43f5e, 0 0 55px #fbbf24;
-  }
-  @keyframes shortsPulse {
-    from { transform: translateY(-2px) scale(1); box-shadow: 0 0 18px rgba(244,63,94,0.7); }
-    to { transform: translateY(-5px) scale(1.05); box-shadow: 0 0 32px rgba(251,191,36,0.95), 0 0 45px rgba(244,63,94,0.65); }
-  }
+  .center-shorts-label { margin-top: 4px; font-size: 11px; font-weight: 900; color: #fde047; text-shadow: 0 0 8px rgba(251,191,36,0.8); }
+  @keyframes shortsPulse { from { transform: translateY(-2px) scale(1); box-shadow: 0 0 18px rgba(244,63,94,0.7); } to { transform: translateY(-5px) scale(1.05); box-shadow: 0 0 32px rgba(251,191,36,0.95), 0 0 45px rgba(244,63,94,0.65); } }
 
   .toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: #fbbf24; color: #000; font-weight: 800; padding: 9px 16px; border-radius: 25px; font-size: 12px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s; max-width: 92%; text-align: center; }
   .toast.show { opacity: 1; }
   .mode-badge { font-size: 10px; padding: 4px 9px; border-radius: 10px; margin-bottom: 5px; display: inline-block; font-weight: 800; }
-  .mode-demo { background: rgba(251,146,60,0.2); border: 1px solid #fb923c; color: #fdba74; }
   .mode-live { background: rgba(74,222,128,0.2); border: 1px solid #4ade80; color: #86efac; }
 </style>
 </head>
@@ -203,9 +206,9 @@
     <video id="localVideo" class="local-video" autoplay playsinline muted></video>
     <div style="position:absolute; top:16px; left:16px; background:rgba(0,0,0,0.65); padding:6px 12px; border-radius:14px; font-size:12px; font-weight:800; color:#4ade80;" id="callTimerTxt">🔴 LIVE 00:00</div>
     <div class="call-controls">
-      <button class="call-ctrl-btn norm" id="btnMuteMic" onclick="toggleMic()">🎤</button>
-      <button class="call-ctrl-btn norm" id="btnToggleCam" onclick="toggleCam()">📷</button>
-      <button class="call-ctrl-btn norm" id="btnSwitchCam" onclick="switchCamera()">🔄</button>
+      <button class="call-ctrl-btn norm" onclick="toggleMic()">🎤</button>
+      <button class="call-ctrl-btn norm" onclick="toggleCam()">📷</button>
+      <button class="call-ctrl-btn norm" onclick="switchCamera()">🔄</button>
       <button class="call-ctrl-btn end" onclick="endCall()">📴</button>
     </div>
   </div>
@@ -217,7 +220,7 @@
     </button>
   </div>
 
-  <!-- Main Header (Clean) -->
+  <!-- Header -->
   <div class="header">
     <div class="user-info" onclick="switchTab('account', document.getElementById('q-account'), true)">
       <div class="avatar" id="avatar">G</div>
@@ -229,7 +232,7 @@
     <div class="level-pill" id="levelPill">⚡ L5 • 0/25000</div>
   </div>
 
-  <!-- Top Quick Bar: 5 secondary options moved UP -->
+  <!-- Top Quick Bar: 5 secondary options -->
   <div class="top-quick-bar">
     <div class="top-q-btn" id="q-spin" onclick="switchTab('spin', this, true)"><span class="icon">🎡</span>Spin</div>
     <div class="top-q-btn" id="q-chat" onclick="switchTab('chat', this, true)"><span class="icon">💬</span>Chat/Call</div>
@@ -259,24 +262,40 @@
       </div>
     </div>
 
-    <!-- 2. SHORTS / REELS (Center Prominent Tab) -->
+    <!-- 2. SHORTS (TikTok Style) -->
     <div class="view" id="view-shorts">
-      <div class="section-title">🎬 Shorts & Creator Rewards (Views + Likes + Followers)</div>
-      <div class="card" style="flex-direction:column; align-items:stretch;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-          <span style="font-size:11px; color:#94a3b8;">👥 آپ کے فالوورز: <b style="color:#38bdf8;" id="myFollowersTxt">0</b></span>
-          <span style="font-size:11px; color:#94a3b8;">⚡ Creator Multiplier: <b style="color:#4ade80;" id="creatorMultTxt">x1.0</b></span>
-        </div>
-        <input type="text" class="input-box" id="shortTitleInput" placeholder="ویڈیو کا دلکش عنوان لکھیں...">
-        <div style="display:flex; gap:6px;">
-          <button class="action-btn green" style="flex:1; padding:9px;" onclick="document.getElementById('shortVideoInput').click()">📤 Short Video اپلوڈ کریں</button>
-          <input type="file" id="shortVideoInput" accept="video/*" style="display:none;" onchange="uploadShortVideo(event)">
-        </div>
-        <div style="font-size:10px; color:#94a3b8; text-align:center; margin-top:4px;">
-          🎁 ہر View (+50 GND)، Like (+200)، Comment (+500)، Share (+1000) اور Follow (+2000) پر کوئینز ملیں گی!
-        </div>
+      <div class="tt-top-tabs">
+        <div class="tt-tab active" id="tab-foryou" onclick="setShortsFilter('foryou', this)">For You</div>
+        <div class="tt-tab" id="tab-following" onclick="setShortsFilter('following', this)">Following</div>
+        <div class="tt-tab" id="tab-friends" onclick="setShortsFilter('friends', this)">My Videos</div>
       </div>
-      <div id="shortsFeed" style="width:100%;"></div>
+
+      <div class="tt-search-row">
+        <input type="text" id="ttSearchInput" placeholder="🔍 ہیش ٹیگ یا عنوان تلاش کریں (#Viral)..." oninput="renderShortsFeed()">
+        <button class="action-btn green" style="padding:8px 12px;" onclick="document.getElementById('shortVideoInput').click()">📤 Upload</button>
+        <input type="file" id="shortVideoInput" accept="video/*" style="display:none;" onchange="uploadShortVideo(event)">
+      </div>
+
+      <!-- Viewer Gift & Upload Inputs -->
+      <div class="viewer-gift-bar">
+        <div>
+          <b>🎁 Viewer Gift Box: +100 GND</b>
+          <span>ویڈیو دیکھنے اور لائک کرنے پر گفٹس کمائیں!</span>
+        </div>
+        <button class="action-btn" style="padding:7px 11px;" onclick="claimViewerGift()">Claim Gift</button>
+      </div>
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:11px; color:#94a3b8;">👥 فالوورز: <b style="color:#38bdf8;" id="myFollowersTxt">0</b></span>
+          <span style="font-size:11px; color:#94a3b8;">👑 Creator Level: <b style="color:#fbbf24;" id="creatorLevelTxt">Lvl 1</b></span>
+          <span style="font-size:11px; color:#4ade80;">⚡ Reward: <b id="creatorMultTxt">x1.0</b></span>
+        </div>
+        <input type="text" class="input-box" id="shortTitleInput" placeholder="ویڈیو کا عنوان لکھیں (مثلاً: Boss Entry 🔥)">
+        <input type="text" class="input-box" id="shortTagsInput" placeholder="ہیش ٹیگز لکھیں (#GondalCoin #Viral #Shorts)">
+      </div>
+
+      <div class="tt-feed" id="shortsFeed"></div>
     </div>
 
     <!-- 3. NFT MARKET -->
@@ -352,7 +371,7 @@
       </div>
     </div>
 
-    <!-- 6. CHAT & HD CALL (Top Quick Bar) -->
+    <!-- 6. CHAT & HD CALL -->
     <div class="view" id="view-chat">
       <div class="section-title">💬 Bubble Chat & HD Video/Audio Call</div>
       <div class="card" style="flex-direction:column; align-items:stretch;">
@@ -386,7 +405,7 @@
       </div>
     </div>
 
-    <!-- 7. SPIN (Top Quick Bar) -->
+    <!-- 7. SPIN -->
     <div class="view" id="view-spin">
       <div class="section-title">🎡 Daily Lucky Spin</div>
       <div class="wheel-wrap"><div class="wheel-pointer">▼</div><canvas id="spinCanvas" width="210" height="210"></canvas></div>
@@ -396,7 +415,7 @@
       </div>
     </div>
 
-    <!-- 8. TASKS (Top Quick Bar) -->
+    <!-- 8. TASKS -->
     <div class="view" id="view-tasks">
       <div class="section-title">🎯 Share & Earn BIG Reward</div>
       <div class="card" style="border-color:#fbbf24; background:rgba(251,191,36,0.1); flex-direction:column; align-items:stretch; text-align:center;">
@@ -407,18 +426,18 @@
       </div>
     </div>
 
-    <!-- 9. RANK (Top Quick Bar) -->
+    <!-- 9. RANK -->
     <div class="view" id="view-rank">
       <div class="section-title">🏆 Global Top Players</div>
       <div id="leaderboardList" style="width:100%;"></div>
     </div>
 
-    <!-- 10. PROFILE / ACCOUNT (Top Quick Bar) -->
+    <!-- 10. PROFILE / ACCOUNT -->
     <div class="view" id="view-account">
-      <div class="section-title">👤 My Profile, Avatar & Security</div>
+      <div class="section-title">👤 My Profile, Creator ID, Social Links & My Videos</div>
 
       <div class="card" style="flex-direction:column; align-items:stretch;">
-        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:6px;">🖼️ Profile Picture & Public Name</h4>
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:6px;">🖼️ Profile Picture, Name & Social Media</h4>
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
           <div class="avatar" id="profileBigAvatar" style="width:64px; height:64px; font-size:26px;">G</div>
           <div style="flex:1;">
@@ -427,10 +446,22 @@
             <div style="font-size:10px; color:#94a3b8; margin-top:4px; text-align:center;">گیم اور Shorts میں یہی تصویر نظر آئے گی</div>
           </div>
         </div>
-        <input type="text" class="input-box" id="profileNameInput" placeholder="اپنا یوزر نیم / Display Name لکھیں" maxlength="24">
-        <input type="text" class="input-box" id="profileBioInput" placeholder="اپنا مختصر Bio لکھیں..." maxlength="60">
-        <button class="action-btn green" style="padding:10px;" onclick="saveProfileInfo()">💾 Profile Save کریں</button>
-        <div style="font-size:11px; color:#38bdf8; text-align:center; margin-top:5px;" id="profileBioStatus">Bio: Creator at Gondal Coin</div>
+        <input type="text" class="input-box" id="profileNameInput" placeholder="اپنا یوزر نیم / Display Name" maxlength="24">
+        <input type="text" class="input-box" id="profileBioInput" placeholder="مختصر Bio لکھیں..." maxlength="70">
+        
+        <h4 style="color:#38bdf8; font-size:12px; margin:6px 0 4px; text-align:left;">🔗 اپنے سوشل میڈیا اکاؤنٹس کے لنکس (Profile پر نظر آئیں گے):</h4>
+        <input type="url" class="input-box" id="socialYtInput" placeholder="▶️ YouTube Channel Link (https://youtube.com/...)">
+        <input type="url" class="input-box" id="socialTtInput" placeholder="🎵 TikTok Profile Link (https://tiktok.com/@...)">
+        <input type="url" class="input-box" id="socialIgInput" placeholder="📸 Instagram Link (https://instagram.com/...)">
+        
+        <button class="action-btn green" style="padding:10px;" onclick="saveProfileInfo()">💾 Profile & Social Links Save کریں</button>
+        <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:6px;" id="creatorXpStatus">👑 Creator Lvl 1 • XP: 0</div>
+      </div>
+
+      <!-- My Uploaded Videos with Delete -->
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:6px;">🎬 My Uploaded Shorts (اپنی ویڈیوز ڈیلیٹ کریں)</h4>
+        <div id="myVideosList" style="width:100%; font-size:12px;">کوئی ویڈیو اپلوڈ نہیں کی...</div>
       </div>
 
       <div style="width:100%; text-align:center; margin-bottom:5px;">
@@ -442,32 +473,32 @@
           🌐 Continue with Google (Gmail One-Click)
         </button>
         <h4 style="color:#fbbf24; font-size:13px; margin-bottom:4px;">📧 Email / Password Verification</h4>
-        <input type="email" class="input-box" id="emailInput" placeholder="Gmail Address (you@gmail.com)">
+        <input type="email" class="input-box" id="emailInput" placeholder="Gmail Address">
         <input type="password" class="input-box" id="emailPassInput" placeholder="Password (6+ chars)">
         <button class="action-btn green" style="padding:9px; margin-bottom:8px;" onclick="realEmailAuth()">🔐 Sign Up / Login & Verify Gmail</button>
 
-        <h4 style="color:#38bdf8; font-size:13px; margin:5px 0 4px;">📱 Global Phone SMS OTP (10/day free)</h4>
+        <h4 style="color:#38bdf8; font-size:13px; margin:5px 0 4px;">📱 Phone SMS OTP</h4>
         <input type="tel" class="input-box" id="phoneInput" placeholder="+92 3001234567">
-        <button class="action-btn blue" style="padding:9px; margin-bottom:5px;" onclick="sendRealPhoneOTP()">📲 Send Real SMS OTP</button>
-        <input type="text" class="input-box" id="otpCodeInput" placeholder="Enter 6-Digit OTP" maxlength="6">
-        <button class="action-btn" style="padding:9px;" onclick="verifyRealPhoneOTP()">✅ Confirm Real OTP</button>
+        <button class="action-btn blue" style="padding:9px; margin-bottom:5px;" onclick="sendRealPhoneOTP()">📲 Send SMS OTP</button>
+        <input type="text" class="input-box" id="otpCodeInput" placeholder="6-Digit OTP" maxlength="6">
+        <button class="action-btn" style="padding:9px;" onclick="verifyRealPhoneOTP()">✅ Confirm OTP</button>
         <div id="recaptcha-container"></div>
         <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:4px;" id="authStatusTxt">Status: Telegram Secure Active</div>
       </div>
 
       <div class="card" style="flex-direction:column; align-items:stretch;">
-        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:4px;">🔐 Google Authenticator 2FA (Real TOTP)</h4>
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:4px;">🔐 Google Authenticator 2FA</h4>
         <div style="text-align:center; margin-bottom:5px;">
           <img id="totpQrImg" alt="2FA QR" style="width:150px; height:150px; border-radius:12px; background:#fff; padding:5px;">
         </div>
         <div style="background:#0f172a; border:1px solid #475569; border-radius:10px; padding:7px; font-size:14px; font-weight:900; letter-spacing:2px; color:#38bdf8; text-align:center; margin-bottom:6px;" id="totpSecretTxt">Loading...</div>
         <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <button class="action-btn blue" style="flex:1;" onclick="copyTotpKeyOnly()">📋 Copy Secret Only</button>
+          <button class="action-btn blue" style="flex:1;" onclick="copyTotpKeyOnly()">📋 Copy Secret</button>
           <button class="action-btn" style="flex:1;" onclick="copyTotpUri()">🔗 Copy URI</button>
         </div>
-        <input type="text" class="input-box" id="totpCodeInput" placeholder="6-digit Authenticator Code" maxlength="6">
+        <input type="text" class="input-box" id="totpCodeInput" placeholder="6-digit Code" maxlength="6">
         <div style="display:flex; gap:6px;">
-          <button class="action-btn green" style="flex:1;" onclick="verifyTotpCode()">🔓 Verify & Enable</button>
+          <button class="action-btn green" style="flex:1;" onclick="verifyTotpCode()">🔓 Enable 2FA</button>
           <button class="action-btn" style="flex:1;" onclick="showLiveTotp()">👁️ Live Code</button>
         </div>
         <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:4px;" id="totpStatusTxt">2FA: Disabled</div>
@@ -481,17 +512,14 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation: 5 Spacious Tabs with BIG Elevated Shorts in Center -->
+  <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <div class="nav-item active" onclick="switchTab('tap', this)"><span class="icon">🪙</span>Tap</div>
     <div class="nav-item" onclick="switchTab('trade', this)"><span class="icon">📈</span>Trade</div>
-
-    <!-- Prominent Center Shorts Button -->
     <div class="nav-item-center" onclick="switchTab('shorts', this)">
       <div class="center-shorts-circle">🎬</div>
       <div class="center-shorts-label">Shorts</div>
     </div>
-
     <div class="nav-item" onclick="switchTab('pvp', this)"><span class="icon">⚔️</span>PvP</div>
     <div class="nav-item" onclick="switchTab('nft', this)"><span class="icon">💎</span>NFT</div>
   </div>
@@ -522,28 +550,15 @@
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
       firebaseAuth = firebase.auth();
       badge.innerText = "✅ LIVE FIREBASE AUTH Active";
-      badge.className = "mode-badge mode-live";
-      firebaseAuth.getRedirectResult().then(res => {
-        if (res && res.user) handleFirebaseUser(res.user);
-      }).catch(()=>{});
+      firebaseAuth.getRedirectResult().then(res => { if (res && res.user) handleFirebaseUser(res.user); }).catch(()=>{});
       firebaseAuth.onAuthStateChanged(user => { if (user) handleFirebaseUser(user); });
-    } catch (e) {
-      badge.innerText = "⚠️ Firebase Init Error";
-      badge.className = "mode-badge mode-demo";
-    }
+    } catch (e) { badge.innerText = "⚠️ Firebase Error"; }
   }
 
   function handleFirebaseUser(user) {
     state.email = user.email || state.email;
     state.phone = user.phoneNumber || state.phone;
-    if (user.photoURL && !state.avatarUrl) {
-      state.avatarUrl = user.photoURL;
-      renderAvatar();
-    }
-    if (user.displayName && (!state.userName || state.userName === "Gondal")) {
-      state.userName = user.displayName.slice(0, 20);
-      renderAvatar();
-    }
+    if (user.photoURL && !state.avatarUrl) { state.avatarUrl = user.photoURL; renderAvatar(); }
     const verifiedTxt = user.email ? (user.emailVerified ? "Gmail Verified ✅" : "Email Sent 📧") : "Phone Verified ✅";
     document.getElementById('authStatusTxt').innerText = "LIVE: " + (user.email || user.phoneNumber || user.uid) + " (" + verifiedTxt + ")";
     updateUI(); saveState();
@@ -614,12 +629,14 @@
     score: 16597, energy: 2982, maxEnergy: 3000, tapPower: 6, rechargeRate: 2,
     upgradeTapCost: 500, upgradeEnergyCost: 1000,
     nfts: {}, wallet: "", email: "", phone: "", bio: "Creator at Gondal Coin",
-    avatarUrl: "", followers: 0, following: [],
+    avatarUrl: "", followers: 0, following: [], creatorXp: 0, viewedRewards: {}, lastViewerGift: 0,
+    social: { yt: "", tt: "", ig: "" },
     tonBalance: 727.61,
     totpSecret: "", totpEnabled: false,
     lastEnergyTime: Date.now(), lastPassiveTime: Date.now(), unclaimedPassive: 0,
     userId: "guest", userName: "Gondal", lastSpin: 0, lastShareReward: 0,
-    combo: 0, lastTapTime: 0, activeHolds: [], chatId: ""
+    combo: 0, lastTapTime: 0, activeHolds: [], chatId: "",
+    shortsFilter: "foryou"
   };
   let selectedHold = { mins: 1, mult: 1.15 };
 
@@ -634,8 +651,18 @@
   function getNftCost(card) { return Math.floor(card.baseCost * Math.pow(1.5, getNftLevel(card.id))); }
   function getNftInc(card) { return getNftLevel(card.id) * card.baseInc; }
   function getTotalPassivePerHour() { let t=0; NFT_CARDS.forEach(c => t += getNftInc(c)); return t; }
+
+  // Creator ID Level system
+  function getCreatorLevel(xp) {
+    return Math.min(10, Math.floor((xp || 0) / 100) + 1);
+  }
   function getCreatorMultiplier() {
-    return Number((1 + Math.min(2.0, (state.followers || 0) * 0.1)).toFixed(1));
+    const lvl = getCreatorLevel(state.creatorXp);
+    return Number((1 + (lvl - 1) * 0.15 + Math.min(1, (state.followers || 0) * 0.02)).toFixed(1));
+  }
+  function addCreatorXp(xp) {
+    state.creatorXp = (state.creatorXp || 0) + xp;
+    updateUI();
   }
 
   function renderAvatar() {
@@ -648,7 +675,12 @@
     document.getElementById('userName').innerText = state.userName;
     if (document.getElementById('profileNameInput')) document.getElementById('profileNameInput').value = state.userName;
     if (document.getElementById('profileBioInput')) document.getElementById('profileBioInput').value = state.bio || "";
-    if (document.getElementById('profileBioStatus')) document.getElementById('profileBioStatus').innerText = "Bio: " + (state.bio || "Creator at Gondal Coin");
+    if (document.getElementById('socialYtInput')) document.getElementById('socialYtInput').value = state.social?.yt || "";
+    if (document.getElementById('socialTtInput')) document.getElementById('socialTtInput').value = state.social?.tt || "";
+    if (document.getElementById('socialIgInput')) document.getElementById('socialIgInput').value = state.social?.ig || "";
+    if (document.getElementById('creatorXpStatus')) {
+      document.getElementById('creatorXpStatus').innerText = `👑 Creator Lvl ${getCreatorLevel(state.creatorXp)} • XP: ${state.creatorXp || 0} • Followers: ${state.followers || 0}`;
+    }
   }
 
   function loadState() {
@@ -659,7 +691,7 @@
       if (u.photo_url) state.avatarUrl = u.photo_url;
     }
     if (!state.chatId) state.chatId = "GND-" + String(state.userId).slice(-4) + Math.floor(10 + Math.random()*89);
-    const saved = localStorage.getItem("gondal_state_v12_" + state.userId);
+    const saved = localStorage.getItem("gondal_state_v13_" + state.userId);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -667,11 +699,10 @@
         parsed.energy = Math.min(parsed.maxEnergy || 3000, (parsed.energy || 0) + elapsedE * (parsed.rechargeRate || 2));
         parsed.lastEnergyTime = Date.now();
         state = { ...state, ...parsed };
+        if (!state.social) state.social = { yt: "", tt: "", ig: "" };
       } catch(e){}
     }
     if (!state.totpSecret) state.totpSecret = makeBase32Secret(16);
-    if (!state.chatId) state.chatId = "GND-" + String(state.userId).slice(-4) + Math.floor(10 + Math.random()*89);
-
     renderAvatar();
     document.getElementById('myChatIdTxt').innerText = state.chatId;
     initFirebase();
@@ -687,15 +718,16 @@
     updateHoldUI();
     renderTotpQR();
     initChatPeer();
+    renderMyVideosList();
   }
 
   let saveTimer = null;
   function saveState() {
     state.lastEnergyTime = Date.now();
-    localStorage.setItem("gondal_state_v12_" + state.userId, JSON.stringify(state));
+    localStorage.setItem("gondal_state_v13_" + state.userId, JSON.stringify(state));
     if (tg.CloudStorage) {
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => tg.CloudStorage.setItem("gondal_state_v12_" + state.userId, JSON.stringify(state)), 1500);
+      saveTimer = setTimeout(() => tg.CloudStorage.setItem("gondal_state_v13_" + state.userId, JSON.stringify(state)), 1500);
     }
     syncLeaderboard();
     syncProfileToGun();
@@ -763,6 +795,7 @@
     document.getElementById('totalPassiveTxt').innerText = getTotalPassivePerHour().toLocaleString() + " GND/hr";
     document.getElementById('collectBtn').innerText = "💎 Collect: " + Math.floor(state.unclaimedPassive).toLocaleString();
     document.getElementById('myFollowersTxt').innerText = (state.followers || 0).toLocaleString();
+    document.getElementById('creatorLevelTxt').innerText = "Lvl " + getCreatorLevel(state.creatorXp);
     document.getElementById('creatorMultTxt').innerText = "x" + getCreatorMultiplier().toFixed(1);
 
     const curLvl = getLevel(state.score), nextTarget = getNextTarget(state.score);
@@ -787,7 +820,7 @@
     if (state.phone) document.getElementById('phoneInput').value = state.phone;
   }
 
-  // PROFILE PIC & NAME
+  // PROFILE, SOCIAL LINKS & MY VIDEOS
   function uploadProfilePic(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -813,14 +846,18 @@
   function saveProfileInfo() {
     const name = document.getElementById('profileNameInput').value.trim();
     const bio = document.getElementById('profileBioInput').value.trim();
+    const yt = document.getElementById('socialYtInput').value.trim();
+    const tt = document.getElementById('socialTtInput').value.trim();
+    const ig = document.getElementById('socialIgInput').value.trim();
     if (name) state.userName = name.slice(0, 24);
-    state.bio = bio.slice(0, 60);
+    state.bio = bio.slice(0, 70);
+    state.social = { yt, tt, ig };
     renderAvatar();
     saveState();
-    showToast("💾 Profile Save ہو گئی!");
+    showToast("💾 Profile & Social Links Save ہو گئے!");
   }
 
-  // SHORTS / REELS
+  // ================= TIKTOK STYLE SHORTS SYSTEM =================
   let shortsData = {};
   const SEED_SHORTS = [
     {
@@ -829,11 +866,13 @@
       ownerName: "Ehsan Gondal",
       ownerAvatar: "",
       title: "🔥 Gondal Coin Boss Entry | Tap to Earn",
+      hashtags: "#GondalCoin #Boss #Viral",
       videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
       views: 1240,
       likes: 320,
       shares: 45,
       followers: 150,
+      savedBy: [],
       comments: [{ user: "Ali", text: "Mashallah zabardast!" }]
     }
   ];
@@ -842,7 +881,7 @@
   function initShortsSystem() {
     try {
       if (!gun) gun = Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
-      gunShorts = gun.get('gondal_shorts_v12');
+      gunShorts = gun.get('gondal_shorts_v13');
       gunShorts.map().on((d, k) => {
         if (d && d.title) {
           shortsData[k] = {
@@ -851,17 +890,20 @@
             ownerName: d.ownerName || "Creator",
             ownerAvatar: d.ownerAvatar || "",
             title: d.title,
+            hashtags: d.hashtags || "#GondalCoin",
             videoUrl: d.videoUrl,
             views: d.views || 0,
             likes: d.likes || 0,
             shares: d.shares || 0,
             followers: d.followers || 0,
+            savedBy: d.savedBy || [],
+            social: d.social || {},
             comments: d.comments ? (Array.isArray(d.comments) ? d.comments.filter(Boolean) : [d.comments]) : []
           };
           renderShortsFeed();
         }
       });
-      const localShorts = localStorage.getItem("gondal_local_shorts_v12");
+      const localShorts = localStorage.getItem("gondal_local_shorts_v13");
       if (localShorts) {
         try {
           const arr = JSON.parse(localShorts);
@@ -870,61 +912,154 @@
       }
     } catch(e){}
     renderShortsFeed();
+    renderMyVideosList();
+  }
+
+  function setShortsFilter(f, el) {
+    state.shortsFilter = f;
+    document.querySelectorAll('.tt-tab').forEach(t => t.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderShortsFeed();
   }
 
   function renderShortsFeed() {
     const feed = document.getElementById('shortsFeed');
     if (!feed) return;
+
     const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
-    const arr = Object.values(list).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+    let arr = Object.values(list).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const query = (document.getElementById('ttSearchInput')?.value || "").trim().toLowerCase();
+    if (query) {
+      arr = arr.filter(s =>
+        (s.title || "").toLowerCase().includes(query) ||
+        (s.hashtags || "").toLowerCase().includes(query) ||
+        (s.ownerName || "").toLowerCase().includes(query)
+      );
+    }
+
+    if (state.shortsFilter === 'following') {
+      arr = arr.filter(s => (state.following || []).includes(String(s.ownerId)));
+    } else if (state.shortsFilter === 'friends') {
+      arr = arr.filter(s => String(s.ownerId) === String(state.userId));
+    }
 
     if (!arr.length) {
-      feed.innerHTML = `<div class="card" style="text-align:center;"><p style="font-size:12px; color:#94a3b8;">ابھی کوئی شارٹ ویڈیو نہیں ہے۔ پہلی ویڈیو اپلوڈ کریں!</p></div>`;
+      feed.innerHTML = `<div class="card" style="text-align:center;"><p style="font-size:12px; color:#94a3b8;">اس حصے میں کوئی شارٹ ویڈیو نہیں ملی۔ اوپر 📤 Upload سے ویڈیو لگائیں!</p></div>`;
       return;
     }
 
     feed.innerHTML = arr.map(s => {
-      const isFollowed = (state.following || []).includes(s.ownerId);
+      const isMe = String(s.ownerId) === String(state.userId);
+      const isFollowed = (state.following || []).includes(String(s.ownerId));
+      const isLiked = false;
+      const isSaved = (state.savedShorts || []).includes(s.id);
       const avatarHtml = s.ownerAvatar ? `<img src="${escapeHTML(s.ownerAvatar)}">` : escapeHTML((s.ownerName||"C").charAt(0));
-      const commentsHtml = (s.comments || []).map(c => `<div class="short-comment-item"><b>${escapeHTML(c.user || "User")}:</b> ${escapeHTML(c.text || c)}</div>`).join("");
-      return `<div class="short-card" id="short-card-${escapeHTML(s.id)}">
-        <div class="short-video-wrap">
-          <video src="${escapeHTML(s.videoUrl)}" controls playsinline preload="metadata" onplay="onShortPlay('${escapeHTML(s.id)}')"></video>
-          <div class="short-badge">🎬 Short • +50 GND/View</div>
+      const lvl = getCreatorLevel(isMe ? state.creatorXp : (s.followers || 0) * 5);
+      const commentsHtml = (s.comments || []).map(c => `<div class="tt-comment-row"><b>${escapeHTML(c.user || "User")}:</b> ${escapeHTML(c.text || c)}</div>`).join("");
+
+      // Social links mini buttons
+      let socHtml = "";
+      const soc = isMe ? state.social : (s.social || {});
+      if (soc.yt) socHtml += `<a class="tt-soc-btn" style="background:#dc2626;" href="${escapeHTML(soc.yt)}" target="_blank">▶️ YT</a>`;
+      if (soc.tt) socHtml += `<a class="tt-soc-btn" style="background:#111;" href="${escapeHTML(soc.tt)}" target="_blank">🎵 TikTok</a>`;
+      if (soc.ig) socHtml += `<a class="tt-soc-btn" style="background:#9333ea;" href="${escapeHTML(soc.ig)}" target="_blank">📸 Insta</a>`;
+
+      return `<div class="tt-card" id="tt-card-${escapeHTML(s.id)}">
+        <video src="${escapeHTML(s.videoUrl)}" controls playsinline loop preload="metadata" onplay="onShortPlay('${escapeHTML(s.id)}')"></video>
+
+        <div class="tt-top-overlay">
+          <div class="tt-pill">🎬 Short • Viewer Gift +100</div>
+          ${isMe ? `<button class="tt-del-btn" onclick="deleteShortVideo('${escapeHTML(s.id)}')">🗑️ Delete</button>` : `<div class="tt-pill">👁️ ${(s.views||0).toLocaleString()} views</div>`}
         </div>
-        <div class="short-meta">
-          <div class="short-author-row">
-            <div class="short-avatar">${avatarHtml}</div>
-            <div style="flex:1;">
-              <div style="font-size:12px; font-weight:800; color:#fde047;">${escapeHTML(s.ownerName)}</div>
-              <div style="font-size:10px; color:#94a3b8;">👥 ${(s.followers||0).toLocaleString()} Followers</div>
-            </div>
-            <button class="short-act-btn ${isFollowed ? 'followed' : ''}" style="flex:0 0 auto; padding:5px 10px;" onclick="interactShort('${escapeHTML(s.id)}','follow')">
-              ${isFollowed ? '✔ Following' : '+ Follow (+2k)'}
-            </button>
+
+        <!-- Right Vertical TikTok Action Bar -->
+        <div class="tt-right-bar">
+          <div class="tt-avatar-wrap" onclick="switchTab('account', document.getElementById('q-account'), true)">
+            ${avatarHtml}
+            ${!isMe ? `<div class="tt-follow-plus ${isFollowed ? 'followed' : ''}" onclick="event.stopPropagation();interactShort('${escapeHTML(s.id)}','follow')">${isFollowed ? '✔' : '+ Follow'}</div>` : `<div class="tt-follow-plus" style="background:#38bdf8;">You</div>`}
           </div>
-          <div class="short-title">${escapeHTML(s.title)}</div>
-          <div class="short-stats">
-            <span>👁️ ${(s.views||0).toLocaleString()} Views</span>
-            <span>❤️ ${(s.likes||0).toLocaleString()}</span>
-            <span>💬 ${(s.comments||[]).length}</span>
-            <span>📤 ${(s.shares||0).toLocaleString()}</span>
+
+          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','like')">
+            <div class="tt-act-icon ${isLiked ? 'liked' : ''}">❤️</div>
+            <span>${(s.likes||0).toLocaleString()}</span>
           </div>
-          <div class="short-actions">
-            <button class="short-act-btn" onclick="interactShort('${escapeHTML(s.id)}','like')">❤️ Like</button>
-            <button class="short-act-btn" onclick="toggleShortComments('${escapeHTML(s.id)}')">💬 Comment</button>
-            <button class="short-act-btn" onclick="interactShort('${escapeHTML(s.id)}','share')">📤 Share</button>
+
+          <div class="tt-act-item" onclick="toggleCommentsSheet('${escapeHTML(s.id)}')">
+            <div class="tt-act-icon">💬</div>
+            <span>${(s.comments||[]).length}</span>
           </div>
-          <div class="short-comments-box" id="short-comments-${escapeHTML(s.id)}">
-            <div id="short-comments-list-${escapeHTML(s.id)}">${commentsHtml || '<div style="color:#94a3b8;">کوئی کمنٹ نہیں، پہلا کمنٹ کریں!</div>'}</div>
-            <div style="display:flex; gap:4px; margin-top:6px;">
-              <input type="text" id="short-comment-input-${escapeHTML(s.id)}" placeholder="کمنٹ لکھیں (+500 GND)..." style="flex:1; padding:6px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:11px;">
-              <button class="action-btn green" style="padding:5px 9px; font-size:10px;" onclick="addShortComment('${escapeHTML(s.id)}')">Send</button>
-            </div>
+
+          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','save')">
+            <div class="tt-act-icon">${isSaved ? '🔖' : '🏷️'}</div>
+            <span>Save</span>
+          </div>
+
+          <div class="tt-act-item" onclick="interactShort('${escapeHTML(s.id)}','share')">
+            <div class="tt-act-icon">↪️</div>
+            <span>Share</span>
+          </div>
+
+          <div class="tt-act-item" onclick="openGiftModal('${escapeHTML(s.id)}')">
+            <div class="tt-act-icon" style="background:rgba(251,191,36,0.85);border-color:#fde047;">🎁</div>
+            <span>Gift</span>
+          </div>
+        </div>
+
+        <!-- Bottom Left Caption & Hashtags & Social Buttons -->
+        <div class="tt-bottom-left">
+          <div class="tt-author-line">
+            <span class="tt-author-name">@${escapeHTML(s.ownerName)}</span>
+            <span class="tt-lvl-badge">👑 Lvl ${lvl}</span>
+          </div>
+          <div class="tt-caption">${escapeHTML(s.title)}</div>
+          <div class="tt-hashtags">${escapeHTML(s.hashtags || "#GondalCoin #Shorts #Viral")}</div>
+          ${socHtml ? `<div class="tt-social-links">${socHtml}</div>` : ""}
+        </div>
+
+        <!-- Pink Bottom Stats Bar (like Screenshot 2) -->
+        <div class="tt-stats-pink">
+          <span>❤️ ${(s.likes||0).toLocaleString()}</span>
+          <span>💬 ${(s.comments||[]).length}</span>
+          <span>👤 ${(s.followers||0).toLocaleString()}</span>
+          <span>🔁 ${(s.shares||0).toLocaleString()}</span>
+        </div>
+
+        <!-- Comments Drawer -->
+        <div class="tt-comments-sheet" id="tt-comments-${escapeHTML(s.id)}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <b style="color:#fbbf24; font-size:13px;">💬 Comments (${(s.comments||[]).length})</b>
+            <button class="action-btn red" style="padding:4px 9px;" onclick="toggleCommentsSheet('${escapeHTML(s.id)}')">✖ Close</button>
+          </div>
+          <div class="tt-comments-list">${commentsHtml || '<div style="color:#94a3b8; font-size:12px;">کوئی کمنٹ نہیں، پہلا کمنٹ کریں (+500 GND)!</div>'}</div>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="tt-comment-input-${escapeHTML(s.id)}" placeholder="کمنٹ لکھیں..." style="flex:1; padding:8px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:12px;">
+            <button class="action-btn green" style="padding:8px 12px;" onclick="addShortComment('${escapeHTML(s.id)}')">Send</button>
           </div>
         </div>
       </div>`;
     }).join('');
+    renderMyVideosList();
+  }
+
+  function renderMyVideosList() {
+    const el = document.getElementById('myVideosList');
+    if (!el) return;
+    const mine = Object.values(shortsData).filter(s => String(s.ownerId) === String(state.userId));
+    if (!mine.length) {
+      el.innerHTML = `<div style="color:#94a3b8; font-size:11px;">ابھی آپ نے کوئی ویڈیو اپلوڈ نہیں کی۔ Shorts ٹیب سے ویڈیو اپلوڈ کریں!</div>`;
+      return;
+    }
+    el.innerHTML = mine.map(s => `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:8px; border-radius:10px; margin-bottom:6px;">
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:800; color:#fde047; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(s.title)}</div>
+          <div style="font-size:10px; color:#38bdf8;">${escapeHTML(s.hashtags || "")}</div>
+          <div style="font-size:10px; color:#94a3b8;">👁️ ${s.views||0} • ❤️ ${s.likes||0} • 💬 ${(s.comments||[]).length}</div>
+        </div>
+        <button class="action-btn red" style="padding:6px 10px; font-size:10px; margin-left:6px;" onclick="deleteShortVideo('${escapeHTML(s.id)}')">🗑️ Delete</button>
+      </div>
+    `).join('');
   }
 
   function uploadShortVideo(e) {
@@ -934,6 +1069,10 @@
       showToast("⚠️ ویڈیو 5MB سے بڑی ہے، مختصر کلپ استعمال کریں");
     }
     const title = document.getElementById('shortTitleInput').value.trim() || ("My Gondal Short #" + Math.floor(Math.random()*99));
+    let tags = document.getElementById('shortTagsInput').value.trim();
+    if (!tags) tags = "#GondalCoin #Shorts #Viral";
+    if (!tags.startsWith("#")) tags = "#" + tags;
+
     const reader = new FileReader();
     reader.onload = (ev) => {
       const id = "short_" + Date.now();
@@ -943,28 +1082,52 @@
         ownerName: state.userName || "Gondal",
         ownerAvatar: state.avatarUrl || "",
         title,
+        hashtags: tags,
         videoUrl: ev.target.result,
         views: 0,
         likes: 0,
         shares: 0,
         followers: state.followers || 0,
+        savedBy: [],
+        social: state.social || {},
         comments: [],
         createdAt: Date.now()
       };
       shortsData[id] = newShort;
       try {
-        const locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v12") || "[]");
+        const locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v13") || "[]");
         locals.unshift(newShort);
-        localStorage.setItem("gondal_local_shorts_v12", JSON.stringify(locals.slice(0, 10)));
+        localStorage.setItem("gondal_local_shorts_v13", JSON.stringify(locals.slice(0, 10)));
       } catch(err){}
       if (gunShorts) gunShorts.get(id).put(newShort);
       document.getElementById('shortTitleInput').value = "";
-      state.score += 1000;
+      document.getElementById('shortTagsInput').value = "";
+      state.score += 1500;
+      addCreatorXp(25);
       updateUI(); saveState();
-      showToast("🎬 Short اپلوڈ ہو گیا! +1,000 GND بونس");
+      showToast("🎬 Short اپلوڈ ہو گیا! +1,500 GND اور +25 XP");
       renderShortsFeed();
     };
     reader.readAsDataURL(file);
+  }
+
+  function deleteShortVideo(id) {
+    const list = { ...shortsData };
+    const s = list[id];
+    if (!s) return;
+    if (String(s.ownerId) !== String(state.userId)) {
+      return showToast("⚠️ صرف اپنی ویڈیو ڈیلیٹ کر سکتے ہیں");
+    }
+    delete shortsData[id];
+    try {
+      let locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v13") || "[]");
+      locals = locals.filter(x => x.id !== id);
+      localStorage.setItem("gondal_local_shorts_v13", JSON.stringify(locals));
+    } catch(e){}
+    if (gunShorts) gunShorts.get(id).put({ title: null, deleted: true });
+    showToast("🗑️ ویڈیو ڈیلیٹ ہو گئی!");
+    renderShortsFeed();
+    renderMyVideosList();
   }
 
   function onShortPlay(id) {
@@ -972,14 +1135,21 @@
     const s = list[id];
     if (!s) return;
     s.views = (s.views || 0) + 1;
+    // Viewer reward once per video
+    if (!state.viewedRewards) state.viewedRewards = {};
+    if (!state.viewedRewards[id]) {
+      state.viewedRewards[id] = true;
+      state.score += 50;
+      showToast("👁️ ویڈیو دیکھنے کا انعام: +50 GND");
+    }
+    // Creator reward
     const reward = Math.round(50 * getCreatorMultiplier());
     if (String(s.ownerId) === String(state.userId)) {
       state.score += reward;
-      showToast(`👁️ View Reward: +${reward} GND`);
+      addCreatorXp(2);
     }
     if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ views: s.views });
     updateUI(); saveState();
-    renderShortsFeed();
   }
 
   function interactShort(id, action) {
@@ -992,22 +1162,36 @@
       s.likes = (s.likes || 0) + 1;
       const reward = Math.round(200 * mult);
       state.score += reward;
+      addCreatorXp(5);
       showToast(`❤️ Like Reward: +${reward.toLocaleString()} GND`);
       if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ likes: s.likes });
+    } else if (action === 'save') {
+      if (!state.savedShorts) state.savedShorts = [];
+      if (!state.savedShorts.includes(id)) {
+        state.savedShorts.push(id);
+        state.score += 100;
+        showToast("🔖 ویڈیو سیو ہو گئی! +100 GND");
+      } else {
+        showToast("پہلے ہی سیو ہے");
+      }
     } else if (action === 'share') {
       s.shares = (s.shares || 0) + 1;
       const reward = Math.round(1000 * mult);
       state.score += reward;
+      addCreatorXp(10);
       showToast(`📤 Share Reward: +${reward.toLocaleString()} GND`);
       const url = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}`;
-      if (tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent("🎬 دیکھیں Gondal Coin Short: " + s.title)}`);
+      if (tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent("🎬 دیکھیں Gondal Coin Short: " + s.title + " " + (s.hashtags||""))}`);
       if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ shares: s.shares });
     } else if (action === 'follow') {
       if (!state.following) state.following = [];
-      if (!state.following.includes(s.ownerId)) {
-        state.following.push(s.ownerId);
+      if (!state.following.includes(String(s.ownerId))) {
+        state.following.push(String(s.ownerId));
         s.followers = (s.followers || 0) + 1;
-        if (String(s.ownerId) === String(state.userId)) state.followers = (state.followers || 0) + 1;
+        if (String(s.ownerId) === String(state.userId)) {
+          state.followers = (state.followers || 0) + 1;
+          addCreatorXp(20);
+        }
         state.score += 2000;
         showToast("👥 Follow مکمل! +2,000 GND");
         if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ followers: s.followers });
@@ -1018,13 +1202,13 @@
     updateUI(); saveState(); renderShortsFeed();
   }
 
-  function toggleShortComments(id) {
-    const el = document.getElementById('short-comments-' + id);
-    if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  function toggleCommentsSheet(id) {
+    const el = document.getElementById('tt-comments-' + id);
+    if (el) el.classList.toggle('open');
   }
 
   function addShortComment(id) {
-    const inp = document.getElementById('short-comment-input-' + id);
+    const inp = document.getElementById('tt-comment-input-' + id);
     const txt = inp ? inp.value.trim() : "";
     if (!txt) return;
     const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
@@ -1034,20 +1218,62 @@
     s.comments.push({ user: state.userName || "Gondal", text: txt });
     const reward = Math.round(500 * getCreatorMultiplier());
     state.score += reward;
+    addCreatorXp(8);
     showToast(`💬 Comment Reward: +${reward.toLocaleString()} GND`);
     if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ comments: s.comments });
     inp.value = "";
     updateUI(); saveState(); renderShortsFeed();
+    setTimeout(() => { document.getElementById('tt-comments-' + id)?.classList.add('open'); }, 50);
+  }
+
+  // Viewer Gift Claim
+  function claimViewerGift() {
+    const now = Date.now();
+    if (state.lastViewerGift && now - state.lastViewerGift < 5 * 60 * 1000) {
+      const left = Math.ceil((5*60*1000 - (now - state.lastViewerGift)) / 1000);
+      return showToast(`⏳ اگلا گفٹ ${left} سیکنڈ بعد`);
+    }
+    const gifts = [100, 250, 500, 1000];
+    const gift = gifts[Math.floor(Math.random() * gifts.length)];
+    state.score += gift;
+    state.lastViewerGift = now;
+    addCreatorXp(5);
+    playTone(900, 'triangle', 0.2);
+    showToast(`🎁 Viewer Gift ملا: +${gift} GND!`);
+    updateUI(); saveState();
+  }
+
+  // Send Gift to Video Creator
+  function openGiftModal(videoId) {
+    const choice = prompt("🎁 گفٹ منتخب کریں:\n1 = 🌹 Rose (500 GND)\n2 = 🎁 Gift Box (1,000 GND)\n3 = 👑 Golden Crown (5,000 GND)\nنمبر لکھیں:");
+    if (!choice) return;
+    const gifts = { "1": { name: "🌹 Rose", cost: 500 }, "2": { name: "🎁 Gift Box", cost: 1000 }, "3": { name: "👑 Golden Crown", cost: 5000 } };
+    const g = gifts[choice.trim()];
+    if (!g) return showToast("غلط انتخاب");
+    if (state.score < g.cost) return showToast("کافی GND نہیں ہیں");
+    state.score -= g.cost;
+    addCreatorXp(15);
+    playTone(950, 'triangle', 0.25);
+    showToast(`🎁 آپ نے ${g.name} بھیجا! +15 XP اور خوشی مل گئی`);
+    updateUI(); saveState();
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    if (list[videoId] && String(list[videoId].ownerId) === String(state.userId)) {
+      state.score += g.cost;
+      showToast(`🎉 آپ کو اپنے ہی گفٹ سے ${g.name} واپس ملا!`);
+      updateUI(); saveState();
+    }
   }
 
   function syncProfileToGun() {
     if (!gun) return;
     try {
-      gun.get('gondal_profiles_v12').get(String(state.userId)).put({
+      gun.get('gondal_profiles_v13').get(String(state.userId)).put({
         name: state.userName || "Gondal",
         avatar: state.avatarUrl || "",
         bio: state.bio || "",
+        social: state.social || {},
         followers: state.followers || 0,
+        creatorXp: state.creatorXp || 0,
         score: state.score || 0
       });
     } catch(e){}
@@ -1155,7 +1381,7 @@
     document.getElementById('pvpTimer').innerText="⏱️ 02:30"; document.getElementById('pvpProgress').style.width="100%";
     document.getElementById('pvpStatus').innerText=t; document.getElementById('pvpTapBtn').disabled=true;
   }
-  function getRoomPeerId(c){ return "gondal-pvp-v12-"+c.trim().toLowerCase().replace(/[^a-z0-9]/g,""); }
+  function getRoomPeerId(c){ return "gondal-pvp-v13-"+c.trim().toLowerCase().replace(/[^a-z0-9]/g,""); }
   function hostPvP(){
     const code=document.getElementById('pvpRoomInput').value; if(code.trim().length<3) return showToast("روم کوڈ لکھیں");
     cleanupPeer(); resetPvPUI("روم بن رہا ہے (02:30)...");
@@ -1211,7 +1437,7 @@
     if (chatPeer) return;
     try {
       const cleanId = state.chatId.replace(/[^a-zA-Z0-9\-]/g, "");
-      chatPeer = new Peer("gondal-chat-v12-" + cleanId);
+      chatPeer = new Peer("gondal-chat-v13-" + cleanId);
       chatPeer.on('open', () => {
         document.getElementById('chatConnStatus').innerText = "🟢 آن لائن (" + state.chatId + ")۔ دوست کی ID ڈال کر Connect کریں";
       });
@@ -1251,7 +1477,7 @@
     if (!target) return showToast("دوست کی ID یا روم کوڈ لکھیں");
     if (!chatPeer) initChatPeer();
     if (chatConn && chatConn.open) { try { chatConn.close(); } catch(e){} }
-    const remotePeerId = target.startsWith("GND-") ? ("gondal-chat-v12-" + target) : ("gondal-chat-v12-" + target);
+    const remotePeerId = target.startsWith("GND-") ? ("gondal-chat-v13-" + target) : ("gondal-chat-v13-" + target);
     const c = chatPeer.connect(remotePeerId, { reliable: true });
     chatConn = c;
     bindChatConnection(c, false);
@@ -1260,7 +1486,7 @@
 
   function bindChatConnection(c, isIncoming) {
     c.on('open', () => {
-      document.getElementById('chatConnStatus').innerText = "✅ جڑ گئے! (" + c.peer.replace("gondal-chat-v12-", "") + ")";
+      document.getElementById('chatConnStatus').innerText = "✅ جڑ گئے! (" + c.peer.replace("gondal-chat-v13-", "") + ")";
       showToast("✅ Chat جڑ گیا!");
       if (isIncoming) addBubble("👋 دوست نے چیٹ سے جڑ گیا!", false);
     });
@@ -1499,12 +1725,12 @@
   function initLeaderboard(){
     try {
       gun = Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
-      gun.get('gondal_lb_v12').map().on((d,k)=>{ if(d&&d.name&&typeof d.score==='number'){ lbData[k]={id:k,name:String(d.name).slice(0,20),score:d.score}; renderLeaderboard(); } });
+      gun.get('gondal_lb_v13').map().on((d,k)=>{ if(d&&d.name&&typeof d.score==='number'){ lbData[k]={id:k,name:String(d.name).slice(0,20),score:d.score}; renderLeaderboard(); } });
     } catch(e){}
     syncLeaderboard(); renderLeaderboard();
   }
   let lbTimer=null;
-  function syncLeaderboard(){ if(!gun) return; clearTimeout(lbTimer); lbTimer=setTimeout(()=>gun.get('gondal_lb_v12').get(String(state.userId)).put({name:state.userName||"Gondal",score:state.score,updated:Date.now()}),2000); }
+  function syncLeaderboard(){ if(!gun) return; clearTimeout(lbTimer); lbTimer=setTimeout(()=>gun.get('gondal_lb_v13').get(String(state.userId)).put({name:state.userName||"Gondal",score:state.score,updated:Date.now()}),2000); }
   function renderLeaderboard(){
     const el=document.getElementById('leaderboardList'); if(!el) return;
     const map={}; SEED_PLAYERS.forEach(p=>map[p.id]=p); Object.values(lbData).forEach(p=>map[p.id]=p);
@@ -1623,14 +1849,12 @@
 
     document.getElementById('view-'+tab).classList.add('active');
     if (isTop) { if(el) el.classList.add('active-top'); }
-    else {
-      if (el) el.classList.add(tab === 'shorts' ? 'active' : 'active');
-    }
+    else { if (el) el.classList.add('active'); }
     if(tab==='rank') renderLeaderboard();
-    if(tab==='shorts') renderShortsFeed();
+    if(tab==='shorts') { renderShortsFeed(); renderMyVideosList(); }
     if(tab==='nft') renderNftCards();
     if(tab==='trade') { drawTradeChart(); updateHoldUI(); }
-    if(tab==='account') { renderTotpQR(); renderAvatar(); }
+    if(tab==='account') { renderTotpQR(); renderAvatar(); renderMyVideosList(); }
     if(tab==='chat') initChatPeer();
     if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
   }
