@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Gondal Coin v9 - Pro Tap, NFT, Trade & 5m PvP</title>
+<title>Gondal Coin v12 - Shorts Center, Top Bar & Pro UI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
@@ -14,100 +14,169 @@
   body { background: radial-gradient(circle at top, #1e1b4b 0%, #070a12 100%); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; transition: transform 0.05s; }
   body.shake { transform: translate(3px, 3px); }
 
-  /* Header */
-  .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.08); gap: 5px; }
-  .user-info { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #b45309); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 15px; border: 2px solid #fde047; flex-shrink: 0; }
+  /* Main Header */
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.06); gap: 6px; }
+  .user-info { display: flex; align-items: center; gap: 7px; min-width: 0; cursor: pointer; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #b45309); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 15px; border: 2px solid #fde047; flex-shrink: 0; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .user-text { min-width: 0; }
-  .user-name { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 75px; }
+  .user-name { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
   .rank-badge { font-size: 10px; color: #fbbf24; background: rgba(251,191,36,0.15); padding: 1px 6px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.3); display: inline-block; }
-  .level-pill { background: rgba(255,255,255,0.1); padding: 4px 6px; border-radius: 14px; font-size: 10px; font-weight: bold; color: #fde047; border: 1px solid rgba(253,224,71,0.3); white-space: nowrap; }
-  .top-actions { display: flex; align-items: center; gap: 4px; }
-  .top-icon-btn { width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; }
-  .top-icon-btn.active-top { background: rgba(251,191,36,0.25); border-color: #fbbf24; }
+  .level-pill { background: rgba(255,255,255,0.1); padding: 5px 9px; border-radius: 14px; font-size: 11px; font-weight: bold; color: #fde047; border: 1px solid rgba(253,224,71,0.3); white-space: nowrap; }
 
-  .view-container { flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; align-items: center; }
+  /* Top Quick Bar (5 options moved up) */
+  .top-quick-bar { display: flex; justify-content: space-around; align-items: center; padding: 6px 8px; background: rgba(15,23,42,0.85); border-bottom: 1px solid rgba(255,255,255,0.08); gap: 5px; }
+  .top-q-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 2px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #cbd5e1; font-size: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .top-q-btn .icon { font-size: 16px; margin-bottom: 1px; }
+  .top-q-btn.active-top { background: rgba(251,191,36,0.22); border-color: #fbbf24; color: #fde047; box-shadow: 0 0 10px rgba(251,191,36,0.25); }
+
+  .view-container { flex: 1; overflow-y: auto; padding: 8px 10px 16px; display: flex; flex-direction: column; align-items: center; }
   .view { display: none; width: 100%; flex-direction: column; align-items: center; }
   .view.active { display: flex; }
 
   /* Tap View */
   .balance-section { text-align: center; margin-top: 2px; }
-  .balance-label { font-size: 12px; color: #94a3b8; letter-spacing: 1px; }
-  .balance-amount { font-size: 40px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 22px rgba(251,191,36,0.5); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .balance-label { font-size: 11px; color: #94a3b8; letter-spacing: 1px; }
+  .balance-amount { font-size: 40px; font-weight: 900; color: #fbbf24; text-shadow: 0 0 22px rgba(251,191,36,0.5); display: flex; align-items: center; justify-content: center; gap: 7px; }
   .coin-mini { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef08a, #d97706); display: inline-flex; align-items: center; justify-content: center; color: #451a03; font-weight: 900; font-size: 17px; box-shadow: 0 0 12px #f59e0b; }
 
   .combo-bar-wrap { width: 100%; display: flex; justify-content: space-between; align-items: center; margin: 6px 0; padding: 7px 11px; background: rgba(255,255,255,0.06); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
-  .combo-txt { font-size: 13px; font-weight: 800; color: #38bdf8; }
-  .passive-collect-btn { background: linear-gradient(135deg,#4ade80,#16a34a); color:#000; border:none; padding:6px 11px; border-radius:9px; font-size:11px; font-weight:900; cursor:pointer; }
+  .combo-txt { font-size: 12px; font-weight: 800; color: #38bdf8; }
+  .passive-collect-btn { background: linear-gradient(135deg,#4ade80,#16a34a); color:#000; border:none; padding:6px 11px; border-radius:9px; font-size: 11px; font-weight:900; cursor:pointer; }
 
-  .tap-area { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 270px; }
-  .tap-coin { width: min(68vw, 260px); height: min(68vw, 260px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 50%, #92400e 100%); border: 8px solid #fef9c3; box-shadow: 0 0 60px rgba(245,158,11,0.85), inset 0 0 30px rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 88px; font-weight: 900; color: #451a03; cursor: pointer; transition: transform 0.05s ease; animation: pulseGlow 2s infinite alternate; }
+  .tap-area { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 245px; }
+  .tap-coin { width: min(68vw, 255px); height: min(68vw, 255px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 50%, #92400e 100%); border: 8px solid #fef9c3; box-shadow: 0 0 60px rgba(245,158,11,0.85), inset 0 0 30px rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 86px; font-weight: 900; color: #451a03; cursor: pointer; transition: transform 0.05s ease; animation: pulseGlow 2s infinite alternate; }
   .tap-coin:active { transform: scale(0.88); }
   @keyframes pulseGlow { from { box-shadow: 0 0 45px rgba(245,158,11,0.6), inset 0 0 25px rgba(255,255,255,0.5); } to { box-shadow: 0 0 75px rgba(251,191,36,0.95), inset 0 0 35px rgba(255,255,255,0.7); } }
   .floating-num { position: absolute; font-size: 30px; font-weight: 900; color: #fef08a; pointer-events: none; animation: floatUp 0.75s ease-out forwards; text-shadow: 0 2px 10px #000; z-index: 10; }
   .floating-crit { position: absolute; font-size: 40px; font-weight: 900; color: #f43f5e; pointer-events: none; animation: floatUp 0.9s ease-out forwards; text-shadow: 0 0 15px #fde047; z-index: 12; }
   @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.9); } 100% { opacity: 0; transform: translateY(-100px) scale(1.45); } }
 
-  .energy-wrap { width: 100%; background: rgba(255,255,255,0.07); border-radius: 14px; padding: 9px 14px; margin-top: 4px; border: 1px solid rgba(255,255,255,0.1); }
-  .energy-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-weight: 600; }
-  .energy-bar-bg { width: 100%; height: 8px; background: rgba(0,0,0,0.45); border-radius: 10px; overflow: hidden; }
+  .energy-wrap { width: 100%; background: rgba(255,255,255,0.07); border-radius: 14px; padding: 8px 12px; margin-top: 4px; border: 1px solid rgba(255,255,255,0.1); }
+  .energy-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; font-weight: 600; }
+  .energy-bar-bg { width: 100%; height: 7px; background: rgba(0,0,0,0.45); border-radius: 10px; overflow: hidden; }
   .energy-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); border-radius: 10px; transition: width 0.2s; }
 
-  .section-title { width: 100%; font-size: 16px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; text-align: left; }
-  .card { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .card-info h4 { font-size: 14px; margin-bottom: 2px; color: #fff; }
+  .section-title { width: 100%; font-size: 15px; font-weight: 800; color: #fbbf24; margin-bottom: 7px; text-align: left; }
+  .card { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 13px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+  .card-info h4 { font-size: 13px; margin-bottom: 2px; color: #fff; }
   .card-info p { font-size: 11px; color: #94a3b8; }
-  .action-btn { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; border: none; padding: 9px 13px; border-radius: 11px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .action-btn { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; }
   .action-btn:disabled { background: #334155; color: #94a3b8; }
   .action-btn.blue { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
   .action-btn.green { background: linear-gradient(135deg, #4ade80, #16a34a); color: #000; }
   .action-btn.red { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; }
-  .input-box { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px; margin-bottom: 6px; text-align: center; }
+  .input-box { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 12px; margin-bottom: 6px; text-align: center; }
 
-  /* NFT Grid */
-  .nft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; }
-  .nft-card { background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95)); border: 2px solid rgba(251,191,36,0.35); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .nft-card.legendary { border-color: #f43f5e; } .nft-card.epic { border-color: #a855f7; }
-  .nft-art { width: 68px; height: 68px; border-radius: 14px; background: radial-gradient(circle, #334155, #0f172a); display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.15); }
-  .nft-name { font-size: 12px; font-weight: 800; color: #fde047; margin-bottom: 2px; }
-  .nft-rarity { font-size: 10px; padding: 2px 7px; border-radius: 8px; background: rgba(255,255,255,0.1); margin-bottom: 4px; }
-  .nft-inc { font-size: 11px; color: #4ade80; font-weight: 700; margin-bottom: 7px; }
-  .nft-card button { width: 100%; padding: 7px; font-size: 11px; }
+  /* NFT */
+  .nft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .nft-card { background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95)); border: 2px solid rgba(251,191,36,0.35); border-radius: 15px; padding: 9px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .nft-card.legendary { border-color: #f43f5e; } .nft-card.epic { border-color: #a855f7; } .nft-card.mythic { border-color: #fbbf24; }
+  .nft-art { width: 58px; height: 58px; border-radius: 12px; background: radial-gradient(circle, #334155, #0f172a); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 4px; border: 1px solid rgba(255,255,255,0.15); }
+  .nft-name { font-size: 11px; font-weight: 800; color: #fde047; margin-bottom: 2px; }
+  .nft-rarity { font-size: 9px; padding: 2px 6px; border-radius: 7px; background: rgba(255,255,255,0.1); margin-bottom: 3px; }
+  .nft-inc { font-size: 10px; color: #4ade80; font-weight: 700; margin-bottom: 5px; }
+  .nft-card button { width: 100%; padding: 6px; font-size: 10px; }
 
   /* PvP */
-  .pvp-arena { width: 100%; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 12px; }
-  .pvp-scores { display: flex; justify-content: space-around; margin: 8px 0; }
-  .pvp-box { background: rgba(0,0,0,0.35); padding: 8px 18px; border-radius: 12px; min-width: 105px; }
-  .pvp-box span { display: block; font-size: 24px; font-weight: 900; color: #fde047; }
-  .pvp-btn { width: 100%; height: 88px; border-radius: 16px; background: radial-gradient(circle, #ef4444, #991b1b); border: 3px solid #fca5a5; color: #fff; font-size: 20px; font-weight: 900; margin-top: 8px; cursor: pointer; }
+  .pvp-arena { width: 100%; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 15px; padding: 11px; }
+  .pvp-scores { display: flex; justify-content: space-around; margin: 7px 0; }
+  .pvp-box { background: rgba(0,0,0,0.35); padding: 7px 16px; border-radius: 12px; min-width: 100px; }
+  .pvp-box span { display: block; font-size: 23px; font-weight: 900; color: #fde047; }
+  .pvp-btn { width: 100%; height: 82px; border-radius: 15px; background: radial-gradient(circle, #ef4444, #991b1b); border: 3px solid #fca5a5; color: #fff; font-size: 19px; font-weight: 900; margin-top: 7px; cursor: pointer; }
   .pvp-btn:disabled { background: #334155; border-color: #475569; }
 
   /* Trade */
-  canvas#tradeChart { width: 100%; height: 135px; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 8px; }
-  .hold-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: 100%; margin-bottom: 8px; }
-  .hold-btn { padding: 7px 2px; border-radius: 9px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #e2e8f0; font-size: 11px; font-weight: 800; cursor: pointer; text-align: center; }
+  canvas#tradeChart { width: 100%; height: 120px; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 7px; }
+  .hold-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: 100%; margin-bottom: 7px; }
+  .hold-btn { padding: 6px 2px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #e2e8f0; font-size: 10px; font-weight: 800; cursor: pointer; text-align: center; }
   .hold-btn.active { background: linear-gradient(135deg,#fbbf24,#d97706); color: #000; border-color: #fde047; }
-  .hold-card { width: 100%; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.35); border-radius: 12px; padding: 9px 11px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .hold-card { width: 100%; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.35); border-radius: 11px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+
+  /* Chat & Call */
+  .chat-box { width: 100%; height: 230px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 7px; }
+  .bubble { max-width: 82%; padding: 7px 10px; border-radius: 14px; font-size: 12px; line-height: 1.4; word-break: break-word; }
+  .bubble.me { align-self: flex-end; background: linear-gradient(135deg,#2563eb,#1d4ed8); color: #fff; }
+  .bubble.them { align-self: flex-start; background: rgba(255,255,255,0.12); color: #f1f5f9; }
+  .bubble img { max-width: 150px; border-radius: 8px; margin-top: 4px; display: block; }
+  .call-overlay { position: fixed; inset: 0; background: #000; z-index: 2000; display: none; flex-direction: column; justify-content: space-between; }
+  .call-overlay.active { display: flex; }
+  .remote-video { width: 100%; flex: 1; object-fit: cover; background: #000; }
+  .local-video { position: absolute; top: 14px; right: 14px; width: 105px; height: 145px; object-fit: cover; border-radius: 12px; border: 2px solid #fbbf24; background: #111; z-index: 2005; }
+  .call-controls { display: flex; justify-content: space-around; padding: 15px 10px; background: rgba(15,23,42,0.95); }
+  .call-ctrl-btn { width: 52px; height: 52px; border-radius: 50%; border: none; font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .call-ctrl-btn.end { background: #dc2626; }
+  .call-ctrl-btn.norm { background: #334155; }
+  .incoming-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2500; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .incoming-box { background: #1e293b; border: 2px solid #fbbf24; border-radius: 18px; padding: 20px; text-align: center; width: 100%; max-width: 320px; }
+
+  /* Shorts / Reels */
+  .short-card { width: 100%; background: rgba(15,23,42,0.92); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
+  .short-video-wrap { position: relative; width: 100%; height: 310px; background: #000; display: flex; align-items: center; justify-content: center; }
+  .short-video-wrap video { width: 100%; height: 100%; object-fit: cover; }
+  .short-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); padding: 3px 8px; border-radius: 10px; font-size: 10px; color: #fde047; font-weight: 800; }
+  .short-meta { padding: 9px 10px; }
+  .short-author-row { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+  .short-avatar { width: 30px; height: 30px; border-radius: 50%; background: #fbbf24; color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 12px; }
+  .short-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .short-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .short-stats { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-bottom: 7px; }
+  .short-actions { display: flex; gap: 5px; }
+  .short-act-btn { flex: 1; padding: 7px 4px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.07); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
+  .short-act-btn.liked { background: rgba(244,63,94,0.25); border-color: #f43f5e; color: #fda4af; }
+  .short-act-btn.followed { background: rgba(74,222,128,0.22); border-color: #4ade80; color: #86efac; }
+  .short-comments-box { margin-top: 6px; background: rgba(0,0,0,0.35); border-radius: 10px; padding: 7px; font-size: 11px; display: none; }
+  .short-comment-item { border-bottom: 1px solid rgba(255,255,255,0.07); padding: 4px 0; color: #cbd5e1; }
 
   /* Spin */
-  .wheel-wrap { position: relative; width: 230px; height: 230px; margin: 8px auto; display: flex; align-items: center; justify-content: center; }
-  .wheel-pointer { position: absolute; top: -8px; z-index: 5; font-size: 28px; }
-  #spinCanvas { width: 220px; height: 220px; border-radius: 50%; border: 5px solid #fbbf24; box-shadow: 0 0 30px rgba(251,191,36,0.5); transition: transform 4.2s cubic-bezier(0.12, 0.85, 0.15, 1); }
+  .wheel-wrap { position: relative; width: 220px; height: 220px; margin: 6px auto; display: flex; align-items: center; justify-content: center; }
+  .wheel-pointer { position: absolute; top: -8px; z-index: 5; font-size: 26px; }
+  #spinCanvas { width: 210px; height: 210px; border-radius: 50%; border: 5px solid #fbbf24; box-shadow: 0 0 30px rgba(251,191,36,0.5); transition: transform 4.2s cubic-bezier(0.12, 0.85, 0.15, 1); }
 
-  .lb-row { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 9px 12px; border-radius: 11px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.07); }
+  .lb-row { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 8px 11px; border-radius: 11px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.07); }
   .lb-row.me { background: rgba(251,191,36,0.18); border-color: #fbbf24; }
-  .lb-rank { font-weight: 900; font-size: 14px; color: #fbbf24; width: 28px; }
-  .lb-name { flex: 1; font-weight: 700; font-size: 13px; text-align: left; padding-left: 6px; }
-  .lb-score { font-weight: 900; color: #4ade80; font-size: 13px; }
+  .lb-rank { font-weight: 900; font-size: 13px; color: #fbbf24; width: 26px; }
+  .lb-name { flex: 1; font-weight: 700; font-size: 12px; text-align: left; padding-left: 6px; }
+  .lb-score { font-weight: 900; color: #4ade80; font-size: 12px; }
 
-  .bottom-nav { display: flex; background: #0b1120; border-top: 1px solid rgba(255,255,255,0.12); padding: 6px; justify-content: space-around; }
-  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 12px; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; }
-  .nav-item .icon { font-size: 19px; margin-bottom: 2px; }
-  .nav-item.active { color: #fbbf24; background: rgba(251,191,36,0.15); }
+  /* Bottom Nav with Prominent Center Shorts Button */
+  .bottom-nav { position: relative; display: flex; background: #0b1120; border-top: 1px solid rgba(255,255,255,0.14); padding: 6px 4px 8px; justify-content: space-around; align-items: flex-end; z-index: 100; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 2px; border-radius: 12px; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .nav-item .icon { font-size: 20px; margin-bottom: 2px; }
+  .nav-item.active { color: #fbbf24; background: rgba(251,191,36,0.14); }
 
-  .toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: #fbbf24; color: #000; font-weight: 800; padding: 10px 18px; border-radius: 25px; font-size: 12px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s; max-width: 92%; text-align: center; }
+  /* Center Elevated Shorts Button */
+  .nav-item-center { position: relative; flex: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .center-shorts-circle {
+    width: 62px; height: 62px; border-radius: 50%;
+    background: linear-gradient(135deg, #f43f5e, #fbbf24 55%, #ec4899);
+    border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    margin-top: -32px;
+    box-shadow: 0 0 25px rgba(244,63,94,0.85), 0 0 40px rgba(251,191,36,0.55);
+    animation: shortsPulse 1.8s infinite alternate;
+    transition: transform 0.1s;
+  }
+  .nav-item-center:active .center-shorts-circle { transform: scale(0.92); }
+  .center-shorts-label {
+    margin-top: 4px;
+    font-size: 11px; font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 0 8px rgba(251,191,36,0.8);
+  }
+  .nav-item-center.active .center-shorts-circle {
+    border-color: #fde047;
+    box-shadow: 0 0 35px #f43f5e, 0 0 55px #fbbf24;
+  }
+  @keyframes shortsPulse {
+    from { transform: translateY(-2px) scale(1); box-shadow: 0 0 18px rgba(244,63,94,0.7); }
+    to { transform: translateY(-5px) scale(1.05); box-shadow: 0 0 32px rgba(251,191,36,0.95), 0 0 45px rgba(244,63,94,0.65); }
+  }
+
+  .toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: #fbbf24; color: #000; font-weight: 800; padding: 9px 16px; border-radius: 25px; font-size: 12px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s; max-width: 92%; text-align: center; }
   .toast.show { opacity: 1; }
-  .mode-badge { font-size: 11px; padding: 4px 10px; border-radius: 10px; margin-bottom: 6px; display: inline-block; font-weight: 800; }
+  .mode-badge { font-size: 10px; padding: 4px 9px; border-radius: 10px; margin-bottom: 5px; display: inline-block; font-weight: 800; }
   .mode-demo { background: rgba(251,146,60,0.2); border: 1px solid #fb923c; color: #fdba74; }
   .mode-live { background: rgba(74,222,128,0.2); border: 1px solid #4ade80; color: #86efac; }
 </style>
@@ -115,8 +184,42 @@
 <body>
   <div class="toast" id="toast">Saved!</div>
 
+  <!-- Incoming Call Prompt -->
+  <div class="incoming-modal" id="incomingModal">
+    <div class="incoming-box">
+      <div style="font-size:44px; margin-bottom:8px;" id="incomingIcon">📹</div>
+      <h3 style="color:#fbbf24; margin-bottom:6px;" id="incomingTitle">Incoming Call...</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-bottom:16px;" id="incomingPeerTxt">دوست کال کر رہے ہیں</p>
+      <div style="display:flex; gap:10px;">
+        <button class="action-btn red" style="flex:1; padding:12px;" onclick="rejectIncomingCall()">❌ Reject</button>
+        <button class="action-btn green" style="flex:1; padding:12px;" onclick="acceptIncomingCall()">✅ Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Screen HD Call Overlay -->
+  <div class="call-overlay" id="callOverlay">
+    <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+    <video id="localVideo" class="local-video" autoplay playsinline muted></video>
+    <div style="position:absolute; top:16px; left:16px; background:rgba(0,0,0,0.65); padding:6px 12px; border-radius:14px; font-size:12px; font-weight:800; color:#4ade80;" id="callTimerTxt">🔴 LIVE 00:00</div>
+    <div class="call-controls">
+      <button class="call-ctrl-btn norm" id="btnMuteMic" onclick="toggleMic()">🎤</button>
+      <button class="call-ctrl-btn norm" id="btnToggleCam" onclick="toggleCam()">📷</button>
+      <button class="call-ctrl-btn norm" id="btnSwitchCam" onclick="switchCamera()">🔄</button>
+      <button class="call-ctrl-btn end" onclick="endCall()">📴</button>
+    </div>
+  </div>
+
+  <!-- Browser -> Telegram Button -->
+  <div id="openTelegramBanner" style="display:none; width:100%; padding:6px 10px 0;">
+    <button class="action-btn blue" style="width:100%; padding:9px; font-size:12px; font-weight:900;" onclick="openTelegramApp()">
+      ✈️ Telegram ایپ میں کھولیں (اصل اکاؤنٹ سے جوڑیں)
+    </button>
+  </div>
+
+  <!-- Main Header (Clean) -->
   <div class="header">
-    <div class="user-info">
+    <div class="user-info" onclick="switchTab('account', document.getElementById('q-account'), true)">
       <div class="avatar" id="avatar">G</div>
       <div class="user-text">
         <div class="user-name" id="userName">Gondal</div>
@@ -124,11 +227,15 @@
       </div>
     </div>
     <div class="level-pill" id="levelPill">⚡ L5 • 0/25000</div>
-    <div class="top-actions">
-      <div class="top-icon-btn" id="top-rank" onclick="switchTab('rank', this, true)">🏆</div>
-      <div class="top-icon-btn" id="top-tasks" onclick="switchTab('tasks', this, true)">🎯</div>
-      <div class="top-icon-btn" id="top-account" onclick="switchTab('account', this, true)">👤</div>
-    </div>
+  </div>
+
+  <!-- Top Quick Bar: 5 secondary options moved UP -->
+  <div class="top-quick-bar">
+    <div class="top-q-btn" id="q-spin" onclick="switchTab('spin', this, true)"><span class="icon">🎡</span>Spin</div>
+    <div class="top-q-btn" id="q-chat" onclick="switchTab('chat', this, true)"><span class="icon">💬</span>Chat/Call</div>
+    <div class="top-q-btn" id="q-rank" onclick="switchTab('rank', this, true)"><span class="icon">🏆</span>Rank</div>
+    <div class="top-q-btn" id="q-tasks" onclick="switchTab('tasks', this, true)"><span class="icon">🎯</span>Share</div>
+    <div class="top-q-btn" id="q-account" onclick="switchTab('account', this, true)"><span class="icon">👤</span>Profile</div>
   </div>
 
   <div class="view-container">
@@ -152,10 +259,30 @@
       </div>
     </div>
 
-    <!-- 2. NFT -->
+    <!-- 2. SHORTS / REELS (Center Prominent Tab) -->
+    <div class="view" id="view-shorts">
+      <div class="section-title">🎬 Shorts & Creator Rewards (Views + Likes + Followers)</div>
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <span style="font-size:11px; color:#94a3b8;">👥 آپ کے فالوورز: <b style="color:#38bdf8;" id="myFollowersTxt">0</b></span>
+          <span style="font-size:11px; color:#94a3b8;">⚡ Creator Multiplier: <b style="color:#4ade80;" id="creatorMultTxt">x1.0</b></span>
+        </div>
+        <input type="text" class="input-box" id="shortTitleInput" placeholder="ویڈیو کا دلکش عنوان لکھیں...">
+        <div style="display:flex; gap:6px;">
+          <button class="action-btn green" style="flex:1; padding:9px;" onclick="document.getElementById('shortVideoInput').click()">📤 Short Video اپلوڈ کریں</button>
+          <input type="file" id="shortVideoInput" accept="video/*" style="display:none;" onchange="uploadShortVideo(event)">
+        </div>
+        <div style="font-size:10px; color:#94a3b8; text-align:center; margin-top:4px;">
+          🎁 ہر View (+50 GND)، Like (+200)، Comment (+500)، Share (+1000) اور Follow (+2000) پر کوئینز ملیں گی!
+        </div>
+      </div>
+      <div id="shortsFeed" style="width:100%;"></div>
+    </div>
+
+    <!-- 3. NFT MARKET -->
     <div class="view" id="view-nft">
-      <div class="section-title">💎 NFT Marketplace & Passive Income</div>
-      <div class="card" style="padding:8px 12px;">
+      <div class="section-title">💎 NFT Marketplace (12 Cards) & Passive Mining</div>
+      <div class="card" style="padding:8px 11px;">
         <div class="card-info">
           <h4>⚡ Tap Power: <span id="currTapPwr">1</span></h4>
           <p>کل پسیو انکم: <b id="totalPassiveTxt" style="color:#4ade80;">0 GND/hr</b></p>
@@ -169,9 +296,9 @@
       </div>
     </div>
 
-    <!-- 3. PVP 5 MIN -->
+    <!-- 4. PVP 2.5 MINUTES -->
     <div class="view" id="view-pvp">
-      <div class="section-title">⚔️ PvP Arena - 5 Minutes (05:00)</div>
+      <div class="section-title">⚔️ PvP Arena - 2.5 Minutes (02:30)</div>
       <div class="card" style="flex-direction:column; align-items:stretch;">
         <input type="text" class="input-box" id="pvpRoomInput" placeholder="Room Code (e.g. 1234)" maxlength="10">
         <div style="display:flex; gap:6px;">
@@ -181,29 +308,29 @@
         </div>
       </div>
       <div class="pvp-arena">
-        <div id="pvpStatus" style="font-size:13px; font-weight:700; color:#fbbf24;">5 منٹ کا مقابلہ!</div>
+        <div id="pvpStatus" style="font-size:12px; font-weight:700; color:#fbbf24;">ڈھائی منٹ (02:30) کا مقابلہ!</div>
         <div class="pvp-scores">
           <div class="pvp-box">آپ<span id="pvpMyScore">0</span></div>
           <div class="pvp-box">مقابل<span id="pvpOppScore">0</span></div>
         </div>
-        <div id="pvpTimer" style="font-size:24px; font-weight:900; color:#38bdf8;">⏱️ 05:00</div>
+        <div id="pvpTimer" style="font-size:24px; font-weight:900; color:#38bdf8;">⏱️ 02:30</div>
         <div class="energy-bar-bg" style="margin:6px 0 8px;"><div class="energy-bar-fill" id="pvpProgress" style="width:100%; background:linear-gradient(90deg,#38bdf8,#818cf8);"></div></div>
         <button class="pvp-btn" id="pvpTapBtn" disabled onclick="pvpTap()">ٹیپ کریں!</button>
       </div>
     </div>
 
-    <!-- 4. TRADE + HOLD -->
+    <!-- 5. TRADE + HOLD -->
     <div class="view" id="view-trade">
       <div class="section-title">📈 Global GND/TON Trading & Hold</div>
-      <canvas id="tradeChart" width="340" height="135"></canvas>
-      <div class="card" style="justify-content:space-around; padding:8px;">
-        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">GND Price</div><div style="font-size:15px;font-weight:900;color:#fbbf24;" id="gndPriceTxt">$0.0030</div></div>
-        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">24h Change</div><div style="font-size:13px;font-weight:800;color:#4ade80;" id="gndChangeTxt">+2.4%</div></div>
-        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">TON Balance</div><div style="font-size:14px;font-weight:900;color:#38bdf8;" id="tonBalTxt">727.61</div></div>
+      <canvas id="tradeChart" width="340" height="120"></canvas>
+      <div class="card" style="justify-content:space-around; padding:7px;">
+        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">GND Price</div><div style="font-size:14px;font-weight:900;color:#fbbf24;" id="gndPriceTxt">$0.0030</div></div>
+        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">24h Change</div><div style="font-size:12px;font-weight:800;color:#4ade80;" id="gndChangeTxt">+2.4%</div></div>
+        <div style="text-align:center;"><div style="font-size:10px;color:#94a3b8;">TON Balance</div><div style="font-size:13px;font-weight:900;color:#38bdf8;" id="tonBalTxt">727.61</div></div>
       </div>
 
       <div class="card" style="flex-direction:column; align-items:stretch; border-color:#38bdf8;">
-        <h4 style="color:#38bdf8; font-size:14px; margin-bottom:4px;">⏳ 1m to 15m Hold Contract</h4>
+        <h4 style="color:#38bdf8; font-size:13px; margin-bottom:4px;">⏳ 1m to 15m Hold Contract</h4>
         <input type="number" class="input-box" id="holdAmountInput" placeholder="GND Amount (e.g. 1000)">
         <div class="hold-grid">
           <div class="hold-btn active" onclick="selectHold(1, 1.15, this)">1m<br>1.15x</div>
@@ -212,108 +339,161 @@
           <div class="hold-btn" onclick="selectHold(10, 2.1, this)">10m<br>2.1x</div>
           <div class="hold-btn" onclick="selectHold(15, 3.0, this)">15m<br>3.0x</div>
         </div>
-        <button class="action-btn green" style="width:100%; padding:11px;" onclick="startHoldContract()">🚀 Start Hold & Earn Profit</button>
+        <button class="action-btn green" style="width:100%; padding:10px;" onclick="startHoldContract()">🚀 Start Hold & Earn Profit</button>
       </div>
-      <div id="activeHoldsWrap" style="width:100%; margin-bottom:8px;"></div>
+      <div id="activeHoldsWrap" style="width:100%; margin-bottom:7px;"></div>
 
       <div class="card" style="flex-direction:column; align-items:stretch;">
         <input type="number" class="input-box" id="tradeAmountInput" placeholder="Amount GND (e.g. 500)">
         <div style="display:flex; gap:8px;">
-          <button class="action-btn green" style="flex:1; padding:11px;" onclick="tradeGND('buy')">🟢 Buy GND</button>
-          <button class="action-btn red" style="flex:1; padding:11px;" onclick="tradeGND('sell')">🔴 Sell GND</button>
+          <button class="action-btn green" style="flex:1; padding:10px;" onclick="tradeGND('buy')">🟢 Buy GND</button>
+          <button class="action-btn red" style="flex:1; padding:10px;" onclick="tradeGND('sell')">🔴 Sell GND</button>
         </div>
       </div>
     </div>
 
-    <!-- 5. SPIN -->
-    <div class="view" id="view-spin">
-      <div class="section-title">🎡 Daily Lucky Spin</div>
-      <div class="wheel-wrap"><div class="wheel-pointer">▼</div><canvas id="spinCanvas" width="220" height="220"></canvas></div>
-      <div class="card" style="flex-direction:column; text-align:center;">
-        <p id="spinStatus" style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">روزانہ ایک بار پہیہ گھمائیں!</p>
-        <button class="action-btn green" id="spinBtn" style="width:100%; padding:12px;" onclick="spinWheel()">🎯 Spin Now</button>
+    <!-- 6. CHAT & HD CALL (Top Quick Bar) -->
+    <div class="view" id="view-chat">
+      <div class="section-title">💬 Bubble Chat & HD Video/Audio Call</div>
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <span style="font-size:11px; color:#94a3b8;">آپ کی Chat ID:</span>
+          <b id="myChatIdTxt" style="color:#fbbf24; font-size:12px;">GND-XXXX</b>
+          <button class="action-btn blue" style="padding:4px 8px; font-size:10px;" onclick="copyMyChatId()">📋 Copy</button>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <input type="text" class="input-box" id="targetChatIdInput" placeholder="دوست کی ID / Room Code" style="margin-bottom:0;">
+          <button class="action-btn green" style="padding:8px 11px;" onclick="connectChat()">🔗 Connect</button>
+        </div>
+        <div id="chatConnStatus" style="font-size:11px; color:#38bdf8; text-align:center; margin-top:5px;">دوست کی ID ڈال کر Connect کریں</div>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="bubble them">👋 السلام علیکم! یہ Gondal Coin کا P2P چیٹ ہے۔ ID جوڑیں اور بات چیت، تصویر یا HD کال شروع کریں!</div>
+      </div>
+
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <button class="action-btn green" style="flex:1; padding:10px;" onclick="startAudioCall()">🎙️ Audio Call</button>
+          <button class="action-btn blue" style="flex:1; padding:10px;" onclick="startVideoCall()">📹 HD Video Call</button>
+          <button class="action-btn" style="padding:10px 12px;" onclick="document.getElementById('chatPhotoInput').click()">📷</button>
+          <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;" onchange="sendChatPhoto(event)">
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" class="input-box" id="chatMsgInput" placeholder="بلبلہ میسج لکھیں..." style="margin-bottom:0;">
+          <button class="action-btn green" style="padding:9px 14px;" onclick="sendChatMsg()">📩</button>
+        </div>
       </div>
     </div>
 
-    <!-- TOP: TASKS (ONLY SHARE +25K) -->
+    <!-- 7. SPIN (Top Quick Bar) -->
+    <div class="view" id="view-spin">
+      <div class="section-title">🎡 Daily Lucky Spin</div>
+      <div class="wheel-wrap"><div class="wheel-pointer">▼</div><canvas id="spinCanvas" width="210" height="210"></canvas></div>
+      <div class="card" style="flex-direction:column; text-align:center;">
+        <p id="spinStatus" style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">روزانہ ایک بار پہیہ گھمائیں!</p>
+        <button class="action-btn green" id="spinBtn" style="width:100%; padding:11px;" onclick="spinWheel()">🎯 Spin Now</button>
+      </div>
+    </div>
+
+    <!-- 8. TASKS (Top Quick Bar) -->
     <div class="view" id="view-tasks">
       <div class="section-title">🎯 Share & Earn BIG Reward</div>
       <div class="card" style="border-color:#fbbf24; background:rgba(251,191,36,0.1); flex-direction:column; align-items:stretch; text-align:center;">
         <div style="font-size:38px; margin-bottom:4px;">🚀</div>
-        <h4 style="color:#fbbf24; font-size:16px; margin-bottom:4px;">Share Gondal Coin (+25,000 GND!)</h4>
+        <h4 style="color:#fbbf24; font-size:15px; margin-bottom:4px;">Share Gondal Coin (+25,000 GND!)</h4>
         <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">گیم کو دوستوں میں شیئر کریں اور فوری 25,000 GND حاصل کریں!</p>
-        <button class="action-btn green" id="btnShareTask" style="padding:13px; font-size:14px;" onclick="claimShareReward()">📤 Share & Claim +25,000 GND</button>
+        <button class="action-btn green" id="btnShareTask" style="padding:12px; font-size:13px;" onclick="claimShareReward()">📤 Share & Claim +25,000 GND</button>
       </div>
     </div>
 
-    <!-- TOP: RANK -->
+    <!-- 9. RANK (Top Quick Bar) -->
     <div class="view" id="view-rank">
       <div class="section-title">🏆 Global Top Players</div>
       <div id="leaderboardList" style="width:100%;"></div>
     </div>
 
-    <!-- TOP: ACCOUNT / LIVE FIREBASE / 2FA -->
+    <!-- 10. PROFILE / ACCOUNT (Top Quick Bar) -->
     <div class="view" id="view-account">
-      <div class="section-title">👤 Account, Real Auth & Authenticator 2FA</div>
+      <div class="section-title">👤 My Profile, Avatar & Security</div>
 
-      <div style="width:100%; text-align:center; margin-bottom:6px;">
+      <div class="card" style="flex-direction:column; align-items:stretch;">
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:6px;">🖼️ Profile Picture & Public Name</h4>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+          <div class="avatar" id="profileBigAvatar" style="width:64px; height:64px; font-size:26px;">G</div>
+          <div style="flex:1;">
+            <button class="action-btn blue" style="width:100%; padding:9px;" onclick="document.getElementById('profilePicInput').click()">📷 تصویر تبدیل کریں</button>
+            <input type="file" id="profilePicInput" accept="image/*" style="display:none;" onchange="uploadProfilePic(event)">
+            <div style="font-size:10px; color:#94a3b8; margin-top:4px; text-align:center;">گیم اور Shorts میں یہی تصویر نظر آئے گی</div>
+          </div>
+        </div>
+        <input type="text" class="input-box" id="profileNameInput" placeholder="اپنا یوزر نیم / Display Name لکھیں" maxlength="24">
+        <input type="text" class="input-box" id="profileBioInput" placeholder="اپنا مختصر Bio لکھیں..." maxlength="60">
+        <button class="action-btn green" style="padding:10px;" onclick="saveProfileInfo()">💾 Profile Save کریں</button>
+        <div style="font-size:11px; color:#38bdf8; text-align:center; margin-top:5px;" id="profileBioStatus">Bio: Creator at Gondal Coin</div>
+      </div>
+
+      <div style="width:100%; text-align:center; margin-bottom:5px;">
         <span class="mode-badge mode-live" id="firebaseModeBadge">✅ LIVE FIREBASE AUTH Active</span>
       </div>
 
-      <!-- Google One-Click + Email/Phone -->
       <div class="card" style="flex-direction:column; align-items:stretch;">
-        <button class="action-btn red" style="padding:12px; margin-bottom:8px; font-size:13px;" onclick="realGoogleAuth()">
+        <button class="action-btn red" style="padding:11px; margin-bottom:8px; font-size:12px;" onclick="realGoogleAuth()">
           🌐 Continue with Google (Gmail One-Click)
         </button>
-
-        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:5px;">📧 Email / Password Verification</h4>
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:4px;">📧 Email / Password Verification</h4>
         <input type="email" class="input-box" id="emailInput" placeholder="Gmail Address (you@gmail.com)">
         <input type="password" class="input-box" id="emailPassInput" placeholder="Password (6+ chars)">
-        <button class="action-btn green" style="padding:10px; margin-bottom:8px;" onclick="realEmailAuth()">🔐 Sign Up / Login & Verify Gmail</button>
+        <button class="action-btn green" style="padding:9px; margin-bottom:8px;" onclick="realEmailAuth()">🔐 Sign Up / Login & Verify Gmail</button>
 
-        <h4 style="color:#38bdf8; font-size:13px; margin:6px 0 5px;">📱 Global Phone SMS OTP (10/day free)</h4>
-        <input type="tel" class="input-box" id="phoneInput" placeholder="+92 3001234567 (with country code)">
-        <button class="action-btn blue" style="padding:10px; margin-bottom:6px;" onclick="sendRealPhoneOTP()">📲 Send Real SMS OTP</button>
+        <h4 style="color:#38bdf8; font-size:13px; margin:5px 0 4px;">📱 Global Phone SMS OTP (10/day free)</h4>
+        <input type="tel" class="input-box" id="phoneInput" placeholder="+92 3001234567">
+        <button class="action-btn blue" style="padding:9px; margin-bottom:5px;" onclick="sendRealPhoneOTP()">📲 Send Real SMS OTP</button>
         <input type="text" class="input-box" id="otpCodeInput" placeholder="Enter 6-Digit OTP" maxlength="6">
-        <button class="action-btn" style="padding:10px;" onclick="verifyRealPhoneOTP()">✅ Confirm Real OTP</button>
+        <button class="action-btn" style="padding:9px;" onclick="verifyRealPhoneOTP()">✅ Confirm Real OTP</button>
         <div id="recaptcha-container"></div>
-        <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:5px;" id="authStatusTxt">Status: Telegram Secure Active</div>
+        <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:4px;" id="authStatusTxt">Status: Telegram Secure Active</div>
       </div>
 
-      <!-- Real TOTP Authenticator with QR -->
       <div class="card" style="flex-direction:column; align-items:stretch;">
-        <h4 style="color:#fbbf24; font-size:14px; margin-bottom:4px;">🔐 Google Authenticator 2FA (Real TOTP)</h4>
-        <p style="font-size:11px; color:#94a3b8; margin-bottom:6px;">QR اسکین کریں یا صرف نیچے دی گئی 16 حروف کی Secret Key کاپی کر کے Google Authenticator میں ڈالیں:</p>
-        <div style="text-align:center; margin-bottom:6px;">
-          <img id="totpQrImg" alt="2FA QR" style="width:160px; height:160px; border-radius:12px; background:#fff; padding:5px;">
+        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:4px;">🔐 Google Authenticator 2FA (Real TOTP)</h4>
+        <div style="text-align:center; margin-bottom:5px;">
+          <img id="totpQrImg" alt="2FA QR" style="width:150px; height:150px; border-radius:12px; background:#fff; padding:5px;">
         </div>
-        <div style="background:#0f172a; border:1px solid #475569; border-radius:10px; padding:8px; font-size:14px; font-weight:900; letter-spacing:2px; color:#38bdf8; text-align:center; margin-bottom:6px;" id="totpSecretTxt">Loading...</div>
+        <div style="background:#0f172a; border:1px solid #475569; border-radius:10px; padding:7px; font-size:14px; font-weight:900; letter-spacing:2px; color:#38bdf8; text-align:center; margin-bottom:6px;" id="totpSecretTxt">Loading...</div>
         <div style="display:flex; gap:6px; margin-bottom:6px;">
           <button class="action-btn blue" style="flex:1;" onclick="copyTotpKeyOnly()">📋 Copy Secret Only</button>
           <button class="action-btn" style="flex:1;" onclick="copyTotpUri()">🔗 Copy URI</button>
         </div>
-        <input type="text" class="input-box" id="totpCodeInput" placeholder="Enter 6-digit Authenticator Code" maxlength="6">
+        <input type="text" class="input-box" id="totpCodeInput" placeholder="6-digit Authenticator Code" maxlength="6">
         <div style="display:flex; gap:6px;">
-          <button class="action-btn green" style="flex:1;" onclick="verifyTotpCode()">🔓 Verify & Enable 2FA</button>
+          <button class="action-btn green" style="flex:1;" onclick="verifyTotpCode()">🔓 Verify & Enable</button>
           <button class="action-btn" style="flex:1;" onclick="showLiveTotp()">👁️ Live Code</button>
         </div>
-        <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:5px;" id="totpStatusTxt">2FA Status: Disabled</div>
+        <div style="font-size:11px; color:#4ade80; text-align:center; margin-top:4px;" id="totpStatusTxt">2FA: Disabled</div>
       </div>
 
       <div class="card" style="flex-direction:column; align-items:stretch;">
-        <h4 style="color:#fbbf24; font-size:13px; margin-bottom:4px;">💎 TON Wallet Address</h4>
+        <h4 style="color:#fbbf24; font-size:12px; margin-bottom:4px;">💎 TON Wallet Address</h4>
         <input type="text" class="input-box" id="walletInput" placeholder="UQ... (TON Wallet)">
-        <button class="action-btn blue" style="padding:10px;" onclick="saveWallet()">💾 Save TON Wallet</button>
+        <button class="action-btn blue" style="padding:9px;" onclick="saveWallet()">💾 Save TON Wallet</button>
       </div>
     </div>
   </div>
 
+  <!-- Bottom Navigation: 5 Spacious Tabs with BIG Elevated Shorts in Center -->
   <div class="bottom-nav">
     <div class="nav-item active" onclick="switchTab('tap', this)"><span class="icon">🪙</span>Tap</div>
-    <div class="nav-item" onclick="switchTab('nft', this)"><span class="icon">💎</span>NFT</div>
-    <div class="nav-item" onclick="switchTab('pvp', this)"><span class="icon">⚔️</span>PvP</div>
     <div class="nav-item" onclick="switchTab('trade', this)"><span class="icon">📈</span>Trade</div>
-    <div class="nav-item" onclick="switchTab('spin', this)"><span class="icon">🎡</span>Spin</div>
+
+    <!-- Prominent Center Shorts Button -->
+    <div class="nav-item-center" onclick="switchTab('shorts', this)">
+      <div class="center-shorts-circle">🎬</div>
+      <div class="center-shorts-label">Shorts</div>
+    </div>
+
+    <div class="nav-item" onclick="switchTab('pvp', this)"><span class="icon">⚔️</span>PvP</div>
+    <div class="nav-item" onclick="switchTab('nft', this)"><span class="icon">💎</span>NFT</div>
   </div>
 
 <script>
@@ -324,7 +504,6 @@
   const APP_SHORT_NAME = "play";
   const LEVEL_TARGETS = [0, 500, 2000, 5000, 10000, 25000, 50000, 100000, 250000, 500000];
 
-  // ✅ LIVE FIREBASE CONFIG (آپ کی چابیاں لگ گئیں)
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBRL28KP0x_L0OAwPd-Ycz3ubMOZis4cCc",
     authDomain: "gondal-coin.firebaseapp.com",
@@ -344,17 +523,12 @@
       firebaseAuth = firebase.auth();
       badge.innerText = "✅ LIVE FIREBASE AUTH Active";
       badge.className = "mode-badge mode-live";
-
-      // Redirect result check
       firebaseAuth.getRedirectResult().then(res => {
         if (res && res.user) handleFirebaseUser(res.user);
       }).catch(()=>{});
-
-      firebaseAuth.onAuthStateChanged(user => {
-        if (user) handleFirebaseUser(user);
-      });
+      firebaseAuth.onAuthStateChanged(user => { if (user) handleFirebaseUser(user); });
     } catch (e) {
-      badge.innerText = "⚠️ Firebase Init Error: " + e.message;
+      badge.innerText = "⚠️ Firebase Init Error";
       badge.className = "mode-badge mode-demo";
     }
   }
@@ -362,16 +536,19 @@
   function handleFirebaseUser(user) {
     state.email = user.email || state.email;
     state.phone = user.phoneNumber || state.phone;
+    if (user.photoURL && !state.avatarUrl) {
+      state.avatarUrl = user.photoURL;
+      renderAvatar();
+    }
     if (user.displayName && (!state.userName || state.userName === "Gondal")) {
       state.userName = user.displayName.slice(0, 20);
-      document.getElementById('userName').innerText = state.userName;
+      renderAvatar();
     }
     const verifiedTxt = user.email ? (user.emailVerified ? "Gmail Verified ✅" : "Email Sent 📧") : "Phone Verified ✅";
     document.getElementById('authStatusTxt').innerText = "LIVE: " + (user.email || user.phoneNumber || user.uid) + " (" + verifiedTxt + ")";
     updateUI(); saveState();
   }
 
-  // WebAudio
   let audioCtx = null;
   function playTone(freq = 600, type = 'sine', dur = 0.08) {
     try {
@@ -389,7 +566,6 @@
     return String(str || "").replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
   }
 
-  // REAL TOTP
   function makeBase32Secret(len = 16) {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     let out = "";
@@ -420,23 +596,30 @@
   }
 
   const NFT_CARDS = [
-    { id: "nft1", name: "🦁 Golden Lion #01", rarity: "Legendary", cls: "legendary", baseInc: 1500, baseCost: 10000, art: "🦁" },
+    { id: "nft1", name: "🦁 Golden Lion", rarity: "Legendary", cls: "legendary", baseInc: 1500, baseCost: 10000, art: "🦁" },
     { id: "nft2", name: "🤖 AI Trader Bot", rarity: "Epic", cls: "epic", baseInc: 800, baseCost: 5000, art: "🤖" },
     { id: "nft3", name: "🐋 TON Whale", rarity: "Legendary", cls: "legendary", baseInc: 1200, baseCost: 8500, art: "🐋" },
     { id: "nft4", name: "⛏️ Mining Rig", rarity: "Rare", cls: "", baseInc: 500, baseCost: 3000, art: "⛏️" },
     { id: "nft5", name: "🔐 2FA Vault", rarity: "Rare", cls: "", baseInc: 350, baseCost: 2000, art: "🔐" },
-    { id: "nft6", name: "👑 Gondal Crown", rarity: "Mythic", cls: "legendary", baseInc: 2500, baseCost: 18000, art: "👑" }
+    { id: "nft6", name: "👑 Gondal Crown", rarity: "Mythic", cls: "mythic", baseInc: 2500, baseCost: 18000, art: "👑" },
+    { id: "nft7", name: "🚀 DEX Liquidity", rarity: "Epic", cls: "epic", baseInc: 1000, baseCost: 7000, art: "🚀" },
+    { id: "nft8", name: "💎 Diamond Hands", rarity: "Legendary", cls: "legendary", baseInc: 1800, baseCost: 12000, art: "💎" },
+    { id: "nft9", name: "🐉 Golden Dragon", rarity: "Mythic", cls: "mythic", baseInc: 3000, baseCost: 25000, art: "🐉" },
+    { id: "nft10", name: "🛡️ Cyber Shield", rarity: "Rare", cls: "", baseInc: 600, baseCost: 3500, art: "🛡️" },
+    { id: "nft11", name: "🎧 Voice VIP", rarity: "Epic", cls: "epic", baseInc: 950, baseCost: 6500, art: "🎧" },
+    { id: "nft12", name: "🌌 Galaxy Validator", rarity: "Mythic", cls: "mythic", baseInc: 4000, baseCost: 35000, art: "🌌" }
   ];
 
   let state = {
     score: 16597, energy: 2982, maxEnergy: 3000, tapPower: 6, rechargeRate: 2,
     upgradeTapCost: 500, upgradeEnergyCost: 1000,
-    nfts: {}, wallet: "", email: "", phone: "",
+    nfts: {}, wallet: "", email: "", phone: "", bio: "Creator at Gondal Coin",
+    avatarUrl: "", followers: 0, following: [],
     tonBalance: 727.61,
     totpSecret: "", totpEnabled: false,
     lastEnergyTime: Date.now(), lastPassiveTime: Date.now(), unclaimedPassive: 0,
     userId: "guest", userName: "Gondal", lastSpin: 0, lastShareReward: 0,
-    combo: 0, lastTapTime: 0, activeHolds: []
+    combo: 0, lastTapTime: 0, activeHolds: [], chatId: ""
   };
   let selectedHold = { mins: 1, mult: 1.15 };
 
@@ -448,20 +631,35 @@
     if(n>o){ const bonus=n*500; state.score+=bonus; playTone(900, 'triangle', 0.2); showToast("🎉 Level Up! Lvl "+n+" (+"+bonus+" GND)"); }
   }
   function getNftLevel(id){ return (state.nfts && state.nfts[id]) ? state.nfts[id] : 0; }
-  function getNftCost(card) { return Math.floor(card.baseCost * Math.pow(1.55, getNftLevel(card.id))); }
+  function getNftCost(card) { return Math.floor(card.baseCost * Math.pow(1.5, getNftLevel(card.id))); }
   function getNftInc(card) { return getNftLevel(card.id) * card.baseInc; }
   function getTotalPassivePerHour() { let t=0; NFT_CARDS.forEach(c => t += getNftInc(c)); return t; }
+  function getCreatorMultiplier() {
+    return Number((1 + Math.min(2.0, (state.followers || 0) * 0.1)).toFixed(1));
+  }
+
+  function renderAvatar() {
+    const init = (state.userName || "G").charAt(0).toUpperCase();
+    const avatarEl = document.getElementById('avatar');
+    const bigEl = document.getElementById('profileBigAvatar');
+    const html = state.avatarUrl ? `<img src="${state.avatarUrl}" alt="avatar">` : init;
+    if (avatarEl) avatarEl.innerHTML = html;
+    if (bigEl) bigEl.innerHTML = html;
+    document.getElementById('userName').innerText = state.userName;
+    if (document.getElementById('profileNameInput')) document.getElementById('profileNameInput').value = state.userName;
+    if (document.getElementById('profileBioInput')) document.getElementById('profileBioInput').value = state.bio || "";
+    if (document.getElementById('profileBioStatus')) document.getElementById('profileBioStatus').innerText = "Bio: " + (state.bio || "Creator at Gondal Coin");
+  }
 
   function loadState() {
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
       const u = tg.initDataUnsafe.user;
       state.userId = String(u.id);
       state.userName = String(u.first_name || "Gondal").slice(0, 20);
+      if (u.photo_url) state.avatarUrl = u.photo_url;
     }
-    document.getElementById('userName').innerText = state.userName;
-    document.getElementById('avatar').innerText = state.userName.charAt(0).toUpperCase();
-
-    const saved = localStorage.getItem("gondal_state_v9_" + state.userId);
+    if (!state.chatId) state.chatId = "GND-" + String(state.userId).slice(-4) + Math.floor(10 + Math.random()*89);
+    const saved = localStorage.getItem("gondal_state_v12_" + state.userId);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -472,7 +670,12 @@
       } catch(e){}
     }
     if (!state.totpSecret) state.totpSecret = makeBase32Secret(16);
+    if (!state.chatId) state.chatId = "GND-" + String(state.userId).slice(-4) + Math.floor(10 + Math.random()*89);
+
+    renderAvatar();
+    document.getElementById('myChatIdTxt').innerText = state.chatId;
     initFirebase();
+    initTelegramRedirectBtn();
     updatePassiveIncome();
     checkHolds();
     updateUI();
@@ -480,19 +683,32 @@
     initSpinWheel();
     initLeaderboard();
     initTradeChart();
+    initShortsSystem();
     updateHoldUI();
     renderTotpQR();
+    initChatPeer();
   }
 
   let saveTimer = null;
   function saveState() {
     state.lastEnergyTime = Date.now();
-    localStorage.setItem("gondal_state_v9_" + state.userId, JSON.stringify(state));
+    localStorage.setItem("gondal_state_v12_" + state.userId, JSON.stringify(state));
     if (tg.CloudStorage) {
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => tg.CloudStorage.setItem("gondal_state_v9_" + state.userId, JSON.stringify(state)), 1500);
+      saveTimer = setTimeout(() => tg.CloudStorage.setItem("gondal_state_v12_" + state.userId, JSON.stringify(state)), 1500);
     }
     syncLeaderboard();
+    syncProfileToGun();
+  }
+
+  function initTelegramRedirectBtn() {
+    const banner = document.getElementById('openTelegramBanner');
+    if (!banner) return;
+    const isInsideTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData && window.Telegram.WebApp.initData.length > 0);
+    banner.style.display = isInsideTelegram ? 'none' : 'block';
+  }
+  function openTelegramApp() {
+    window.open(`https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}`, "_blank");
   }
 
   function updatePassiveIncome() {
@@ -546,6 +762,9 @@
     document.getElementById('tonBalTxt').innerText = state.tonBalance.toFixed(2);
     document.getElementById('totalPassiveTxt').innerText = getTotalPassivePerHour().toLocaleString() + " GND/hr";
     document.getElementById('collectBtn').innerText = "💎 Collect: " + Math.floor(state.unclaimedPassive).toLocaleString();
+    document.getElementById('myFollowersTxt').innerText = (state.followers || 0).toLocaleString();
+    document.getElementById('creatorMultTxt').innerText = "x" + getCreatorMultiplier().toFixed(1);
+
     const curLvl = getLevel(state.score), nextTarget = getNextTarget(state.score);
     document.getElementById('levelPill').innerText = "⚡ L" + curLvl + " • " + state.score.toLocaleString() + "/" + nextTarget.toLocaleString();
     document.getElementById('energyFill').style.width = Math.min(100, (state.energy / state.maxEnergy) * 100) + "%";
@@ -553,7 +772,8 @@
     document.getElementById('btnUpgradeTap').disabled = state.score < state.upgradeTapCost;
     document.getElementById('btnUpgradeEnergy').innerText = "Cost: " + state.upgradeEnergyCost.toLocaleString();
     document.getElementById('btnUpgradeEnergy').disabled = state.score < state.upgradeEnergyCost;
-    document.getElementById('totpStatusTxt').innerText = state.totpEnabled ? "🔐 2FA Enabled (Real TOTP Active)" : "2FA Status: Disabled";
+    document.getElementById('totpStatusTxt').innerText = state.totpEnabled ? "🔐 2FA Enabled (Real TOTP Active)" : "2FA: Disabled";
+
     const shareBtn = document.getElementById('btnShareTask');
     if (shareBtn) {
       const now = Date.now();
@@ -565,6 +785,272 @@
     if (state.wallet) document.getElementById('walletInput').value = state.wallet;
     if (state.email) document.getElementById('emailInput').value = state.email;
     if (state.phone) document.getElementById('phoneInput').value = state.phone;
+  }
+
+  // PROFILE PIC & NAME
+  function uploadProfilePic(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = 140;
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        state.avatarUrl = canvas.toDataURL('image/jpeg', 0.8);
+        renderAvatar();
+        saveState();
+        showToast("🖼️ Profile Picture اپڈیٹ ہو گئی!");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveProfileInfo() {
+    const name = document.getElementById('profileNameInput').value.trim();
+    const bio = document.getElementById('profileBioInput').value.trim();
+    if (name) state.userName = name.slice(0, 24);
+    state.bio = bio.slice(0, 60);
+    renderAvatar();
+    saveState();
+    showToast("💾 Profile Save ہو گئی!");
+  }
+
+  // SHORTS / REELS
+  let shortsData = {};
+  const SEED_SHORTS = [
+    {
+      id: "seed_short_1",
+      ownerId: "seed_creator",
+      ownerName: "Ehsan Gondal",
+      ownerAvatar: "",
+      title: "🔥 Gondal Coin Boss Entry | Tap to Earn",
+      videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+      views: 1240,
+      likes: 320,
+      shares: 45,
+      followers: 150,
+      comments: [{ user: "Ali", text: "Mashallah zabardast!" }]
+    }
+  ];
+  let gunShorts = null;
+
+  function initShortsSystem() {
+    try {
+      if (!gun) gun = Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
+      gunShorts = gun.get('gondal_shorts_v12');
+      gunShorts.map().on((d, k) => {
+        if (d && d.title) {
+          shortsData[k] = {
+            id: k,
+            ownerId: d.ownerId || k,
+            ownerName: d.ownerName || "Creator",
+            ownerAvatar: d.ownerAvatar || "",
+            title: d.title,
+            videoUrl: d.videoUrl,
+            views: d.views || 0,
+            likes: d.likes || 0,
+            shares: d.shares || 0,
+            followers: d.followers || 0,
+            comments: d.comments ? (Array.isArray(d.comments) ? d.comments.filter(Boolean) : [d.comments]) : []
+          };
+          renderShortsFeed();
+        }
+      });
+      const localShorts = localStorage.getItem("gondal_local_shorts_v12");
+      if (localShorts) {
+        try {
+          const arr = JSON.parse(localShorts);
+          arr.forEach(s => { shortsData[s.id] = s; });
+        } catch(e){}
+      }
+    } catch(e){}
+    renderShortsFeed();
+  }
+
+  function renderShortsFeed() {
+    const feed = document.getElementById('shortsFeed');
+    if (!feed) return;
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    const arr = Object.values(list).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    if (!arr.length) {
+      feed.innerHTML = `<div class="card" style="text-align:center;"><p style="font-size:12px; color:#94a3b8;">ابھی کوئی شارٹ ویڈیو نہیں ہے۔ پہلی ویڈیو اپلوڈ کریں!</p></div>`;
+      return;
+    }
+
+    feed.innerHTML = arr.map(s => {
+      const isFollowed = (state.following || []).includes(s.ownerId);
+      const avatarHtml = s.ownerAvatar ? `<img src="${escapeHTML(s.ownerAvatar)}">` : escapeHTML((s.ownerName||"C").charAt(0));
+      const commentsHtml = (s.comments || []).map(c => `<div class="short-comment-item"><b>${escapeHTML(c.user || "User")}:</b> ${escapeHTML(c.text || c)}</div>`).join("");
+      return `<div class="short-card" id="short-card-${escapeHTML(s.id)}">
+        <div class="short-video-wrap">
+          <video src="${escapeHTML(s.videoUrl)}" controls playsinline preload="metadata" onplay="onShortPlay('${escapeHTML(s.id)}')"></video>
+          <div class="short-badge">🎬 Short • +50 GND/View</div>
+        </div>
+        <div class="short-meta">
+          <div class="short-author-row">
+            <div class="short-avatar">${avatarHtml}</div>
+            <div style="flex:1;">
+              <div style="font-size:12px; font-weight:800; color:#fde047;">${escapeHTML(s.ownerName)}</div>
+              <div style="font-size:10px; color:#94a3b8;">👥 ${(s.followers||0).toLocaleString()} Followers</div>
+            </div>
+            <button class="short-act-btn ${isFollowed ? 'followed' : ''}" style="flex:0 0 auto; padding:5px 10px;" onclick="interactShort('${escapeHTML(s.id)}','follow')">
+              ${isFollowed ? '✔ Following' : '+ Follow (+2k)'}
+            </button>
+          </div>
+          <div class="short-title">${escapeHTML(s.title)}</div>
+          <div class="short-stats">
+            <span>👁️ ${(s.views||0).toLocaleString()} Views</span>
+            <span>❤️ ${(s.likes||0).toLocaleString()}</span>
+            <span>💬 ${(s.comments||[]).length}</span>
+            <span>📤 ${(s.shares||0).toLocaleString()}</span>
+          </div>
+          <div class="short-actions">
+            <button class="short-act-btn" onclick="interactShort('${escapeHTML(s.id)}','like')">❤️ Like</button>
+            <button class="short-act-btn" onclick="toggleShortComments('${escapeHTML(s.id)}')">💬 Comment</button>
+            <button class="short-act-btn" onclick="interactShort('${escapeHTML(s.id)}','share')">📤 Share</button>
+          </div>
+          <div class="short-comments-box" id="short-comments-${escapeHTML(s.id)}">
+            <div id="short-comments-list-${escapeHTML(s.id)}">${commentsHtml || '<div style="color:#94a3b8;">کوئی کمنٹ نہیں، پہلا کمنٹ کریں!</div>'}</div>
+            <div style="display:flex; gap:4px; margin-top:6px;">
+              <input type="text" id="short-comment-input-${escapeHTML(s.id)}" placeholder="کمنٹ لکھیں (+500 GND)..." style="flex:1; padding:6px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:11px;">
+              <button class="action-btn green" style="padding:5px 9px; font-size:10px;" onclick="addShortComment('${escapeHTML(s.id)}')">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function uploadShortVideo(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("⚠️ ویڈیو 5MB سے بڑی ہے، مختصر کلپ استعمال کریں");
+    }
+    const title = document.getElementById('shortTitleInput').value.trim() || ("My Gondal Short #" + Math.floor(Math.random()*99));
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const id = "short_" + Date.now();
+      const newShort = {
+        id,
+        ownerId: String(state.userId),
+        ownerName: state.userName || "Gondal",
+        ownerAvatar: state.avatarUrl || "",
+        title,
+        videoUrl: ev.target.result,
+        views: 0,
+        likes: 0,
+        shares: 0,
+        followers: state.followers || 0,
+        comments: [],
+        createdAt: Date.now()
+      };
+      shortsData[id] = newShort;
+      try {
+        const locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v12") || "[]");
+        locals.unshift(newShort);
+        localStorage.setItem("gondal_local_shorts_v12", JSON.stringify(locals.slice(0, 10)));
+      } catch(err){}
+      if (gunShorts) gunShorts.get(id).put(newShort);
+      document.getElementById('shortTitleInput').value = "";
+      state.score += 1000;
+      updateUI(); saveState();
+      showToast("🎬 Short اپلوڈ ہو گیا! +1,000 GND بونس");
+      renderShortsFeed();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function onShortPlay(id) {
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    const s = list[id];
+    if (!s) return;
+    s.views = (s.views || 0) + 1;
+    const reward = Math.round(50 * getCreatorMultiplier());
+    if (String(s.ownerId) === String(state.userId)) {
+      state.score += reward;
+      showToast(`👁️ View Reward: +${reward} GND`);
+    }
+    if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ views: s.views });
+    updateUI(); saveState();
+    renderShortsFeed();
+  }
+
+  function interactShort(id, action) {
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    const s = list[id];
+    if (!s) return;
+    const mult = getCreatorMultiplier();
+
+    if (action === 'like') {
+      s.likes = (s.likes || 0) + 1;
+      const reward = Math.round(200 * mult);
+      state.score += reward;
+      showToast(`❤️ Like Reward: +${reward.toLocaleString()} GND`);
+      if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ likes: s.likes });
+    } else if (action === 'share') {
+      s.shares = (s.shares || 0) + 1;
+      const reward = Math.round(1000 * mult);
+      state.score += reward;
+      showToast(`📤 Share Reward: +${reward.toLocaleString()} GND`);
+      const url = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}`;
+      if (tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent("🎬 دیکھیں Gondal Coin Short: " + s.title)}`);
+      if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ shares: s.shares });
+    } else if (action === 'follow') {
+      if (!state.following) state.following = [];
+      if (!state.following.includes(s.ownerId)) {
+        state.following.push(s.ownerId);
+        s.followers = (s.followers || 0) + 1;
+        if (String(s.ownerId) === String(state.userId)) state.followers = (state.followers || 0) + 1;
+        state.score += 2000;
+        showToast("👥 Follow مکمل! +2,000 GND");
+        if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ followers: s.followers });
+      } else {
+        showToast("آپ پہلے ہی اسے فالو کر چکے ہیں");
+      }
+    }
+    updateUI(); saveState(); renderShortsFeed();
+  }
+
+  function toggleShortComments(id) {
+    const el = document.getElementById('short-comments-' + id);
+    if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  }
+
+  function addShortComment(id) {
+    const inp = document.getElementById('short-comment-input-' + id);
+    const txt = inp ? inp.value.trim() : "";
+    if (!txt) return;
+    const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
+    const s = list[id];
+    if (!s) return;
+    s.comments = s.comments || [];
+    s.comments.push({ user: state.userName || "Gondal", text: txt });
+    const reward = Math.round(500 * getCreatorMultiplier());
+    state.score += reward;
+    showToast(`💬 Comment Reward: +${reward.toLocaleString()} GND`);
+    if (gunShorts && !id.startsWith("seed_")) gunShorts.get(id).put({ comments: s.comments });
+    inp.value = "";
+    updateUI(); saveState(); renderShortsFeed();
+  }
+
+  function syncProfileToGun() {
+    if (!gun) return;
+    try {
+      gun.get('gondal_profiles_v12').get(String(state.userId)).put({
+        name: state.userName || "Gondal",
+        avatar: state.avatarUrl || "",
+        bio: state.bio || "",
+        followers: state.followers || 0,
+        score: state.score || 0
+      });
+    } catch(e){}
   }
 
   // TAP
@@ -603,12 +1089,11 @@
   function upgradeTap(){ if(state.score>=state.upgradeTapCost){ state.score-=state.upgradeTapCost; state.tapPower+=1; state.upgradeTapCost=Math.floor(state.upgradeTapCost*1.75); showToast("⚡ Tap Power +"+state.tapPower); updateUI(); renderNftCards(); saveState(); } }
   function upgradeEnergy(){ if(state.score>=state.upgradeEnergyCost){ state.score-=state.upgradeEnergyCost; state.maxEnergy+=500; state.energy=state.maxEnergy; state.upgradeEnergyCost*=2; showToast("🔋 Max Energy: "+state.maxEnergy); updateUI(); saveState(); } }
 
-  // SHARE +25K
   function claimShareReward() {
     const now = Date.now();
     if (state.lastShareReward && now - state.lastShareReward < 12*3600*1000) return showToast("اگلا انعام 12 گھنٹے بعد");
     const url = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=ref_${state.userId}`;
-    const text = `🪙 Gondal Coin کھیلو، NFT منٹ کرو، 1m-15m Hold ٹریڈنگ اور 5 منٹ کا PvP کھیلو!`;
+    const text = `🪙 Gondal Coin کھیلو، Shorts اپلوڈ کرو، NFT منٹ کرو، 2.5m PvP اور HD Video Call کرو!`;
     if (tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
     else window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, "_blank");
     state.score += 25000; state.lastShareReward = now;
@@ -617,7 +1102,7 @@
     updateUI(); saveState();
   }
 
-  // HOLD CONTRACTS
+  // HOLD
   function selectHold(mins, mult, el) {
     selectedHold = { mins, mult };
     document.querySelectorAll('.hold-btn').forEach(b => b.classList.remove('active'));
@@ -661,39 +1146,46 @@
     }).join('');
   }
 
-  // PVP 5 MIN
-  let peer=null, conn=null, pvpActive=false, pvpMyTaps=0, pvpOppTaps=0, pvpTimeLeft=300, pvpInterval=null;
+  // PVP 2.5 MIN
+  let peer=null, conn=null, pvpActive=false, pvpMyTaps=0, pvpOppTaps=0, pvpTimeLeft=150, pvpInterval=null;
   function fmtTime(sec){ const m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
   function resetPvPUI(t){
-    pvpMyTaps=0; pvpOppTaps=0; pvpTimeLeft=300;
+    pvpMyTaps=0; pvpOppTaps=0; pvpTimeLeft=150;
     document.getElementById('pvpMyScore').innerText=0; document.getElementById('pvpOppScore').innerText=0;
-    document.getElementById('pvpTimer').innerText="⏱️ 05:00"; document.getElementById('pvpProgress').style.width="100%";
+    document.getElementById('pvpTimer').innerText="⏱️ 02:30"; document.getElementById('pvpProgress').style.width="100%";
     document.getElementById('pvpStatus').innerText=t; document.getElementById('pvpTapBtn').disabled=true;
   }
-  function getRoomPeerId(c){ return "gondal-v9-"+c.trim().toLowerCase().replace(/[^a-z0-9]/g,""); }
+  function getRoomPeerId(c){ return "gondal-pvp-v12-"+c.trim().toLowerCase().replace(/[^a-z0-9]/g,""); }
   function hostPvP(){
     const code=document.getElementById('pvpRoomInput').value; if(code.trim().length<3) return showToast("روم کوڈ لکھیں");
-    cleanupPeer(); resetPvPUI("روم بن رہا ہے...");
-    try { peer=new Peer(getRoomPeerId(code)); peer.on('open',()=>document.getElementById('pvpStatus').innerText=`🏠 روم تیار (${escapeHTML(code)})`); peer.on('connection',(c)=>{ conn=c; setupConnection(); }); } catch(e){}
+    cleanupPeer(); resetPvPUI("روم بن رہا ہے (02:30)...");
+    try {
+      peer=new Peer(getRoomPeerId(code));
+      peer.on('open',()=>document.getElementById('pvpStatus').innerText=`🏠 روم تیار (${escapeHTML(code)})`);
+      peer.on('connection',(c)=>{ conn=c; setupConnection(); });
+    } catch(e){}
   }
   function joinPvP(){
     const code=document.getElementById('pvpRoomInput').value; if(code.trim().length<3) return showToast("روم کوڈ لکھیں");
     cleanupPeer(); resetPvPUI("جڑ رہے ہیں...");
-    try { peer=new Peer(); peer.on('open',()=>{ conn=peer.connect(getRoomPeerId(code)); setupConnection(); }); } catch(e){}
+    try {
+      peer=new Peer();
+      peer.on('open',()=>{ conn=peer.connect(getRoomPeerId(code)); setupConnection(); });
+    } catch(e){}
   }
-  function startBotPvP(){ cleanupPeer(); resetPvPUI("🤖 AI Bot 5m مقابلہ!"); startPvPBattle(true); }
+  function startBotPvP(){ cleanupPeer(); resetPvPUI("🤖 AI Bot 2.5m مقابلہ!"); startPvPBattle(true); }
   function setupConnection(){
-    conn.on('open',()=>{ document.getElementById('pvpStatus').innerText="✅ جڑ گئے! 5 منٹ مقابلہ!"; startPvPBattle(false); });
+    conn.on('open',()=>{ document.getElementById('pvpStatus').innerText="✅ جڑ گئے! 2.5 منٹ مقابلہ!"; startPvPBattle(false); });
     conn.on('data',(d)=>{ if(d&&d.type==='tap'){ pvpOppTaps=Math.max(pvpOppTaps,d.taps||0); document.getElementById('pvpOppScore').innerText=pvpOppTaps; } });
   }
   function startPvPBattle(isBot){
-    pvpActive=true; pvpMyTaps=0; pvpOppTaps=0; pvpTimeLeft=300;
+    pvpActive=true; pvpMyTaps=0; pvpOppTaps=0; pvpTimeLeft=150;
     document.getElementById('pvpTapBtn').disabled=false;
     clearInterval(pvpInterval);
     pvpInterval=setInterval(()=>{
       pvpTimeLeft--;
       document.getElementById('pvpTimer').innerText="⏱️ " + fmtTime(Math.max(0,pvpTimeLeft));
-      document.getElementById('pvpProgress').style.width = Math.max(0,(pvpTimeLeft/300)*100) + "%";
+      document.getElementById('pvpProgress').style.width = Math.max(0,(pvpTimeLeft/150)*100) + "%";
       if (isBot && pvpActive && pvpTimeLeft % 2 === 0) { pvpOppTaps += Math.floor(1+Math.random()*4); document.getElementById('pvpOppScore').innerText=pvpOppTaps; }
       if(pvpTimeLeft<=0) endPvPBattle();
     },1000);
@@ -702,12 +1194,231 @@
   function endPvPBattle(){
     pvpActive=false; clearInterval(pvpInterval); document.getElementById('pvpTapBtn').disabled=true;
     let msg="";
-    if(pvpMyTaps>pvpOppTaps){ state.score+=10000; msg="🏆 5m جیت! +10,000 GND"; }
+    if(pvpMyTaps>pvpOppTaps){ state.score+=10000; msg="🏆 2.5m جیت! +10,000 GND"; }
     else if(pvpMyTaps<pvpOppTaps){ state.score+=1000; msg="😢 ہار، تسلی +1,000 GND"; }
     else { state.score+=3000; msg="🤝 برابر! +3,000 GND"; }
     showToast(msg); updateUI(); saveState();
   }
   function cleanupPeer(){ pvpActive=false; clearInterval(pvpInterval); if(conn){try{conn.close();}catch(e){}conn=null;} if(peer){try{peer.destroy();}catch(e){}peer=null;} }
+
+  // CHAT & CALL
+  let chatPeer = null, chatConn = null;
+  let localStream = null, remoteStream = null, activeCall = null, callTimer = null, callSeconds = 0;
+  let isAudioOnlyCall = false, currentFacing = 'user';
+  let pendingIncomingCall = null, pendingIncomingVideo = true;
+
+  function initChatPeer() {
+    if (chatPeer) return;
+    try {
+      const cleanId = state.chatId.replace(/[^a-zA-Z0-9\-]/g, "");
+      chatPeer = new Peer("gondal-chat-v12-" + cleanId);
+      chatPeer.on('open', () => {
+        document.getElementById('chatConnStatus').innerText = "🟢 آن لائن (" + state.chatId + ")۔ دوست کی ID ڈال کر Connect کریں";
+      });
+      chatPeer.on('connection', (c) => {
+        if (chatConn && chatConn.open) { try { chatConn.close(); } catch(e){} }
+        chatConn = c;
+        bindChatConnection(c, true);
+      });
+      chatPeer.on('call', (call) => {
+        pendingIncomingCall = call;
+        pendingIncomingVideo = call.metadata && call.metadata.video !== false;
+        document.getElementById('incomingIcon').innerText = pendingIncomingVideo ? "📹" : "🎙️";
+        document.getElementById('incomingTitle').innerText = pendingIncomingVideo ? "Incoming HD Video Call" : "Incoming Audio Call";
+        document.getElementById('incomingPeerTxt').innerText = "ID: " + (call.peer || "Friend");
+        document.getElementById('incomingModal').style.display = 'flex';
+        playTone(880, 'sine', 0.25);
+      });
+      chatPeer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          state.chatId = "GND-" + Math.floor(10000 + Math.random()*89999);
+          document.getElementById('myChatIdTxt').innerText = state.chatId;
+          chatPeer.destroy();
+          chatPeer = null;
+          initChatPeer();
+        }
+      });
+    } catch(e){}
+  }
+
+  function copyMyChatId() {
+    navigator.clipboard.writeText(state.chatId);
+    showToast("📋 آپ کی ID کاپی: " + state.chatId);
+  }
+
+  function connectChat() {
+    const target = document.getElementById('targetChatIdInput').value.trim().replace(/[^a-zA-Z0-9\-]/g, "");
+    if (!target) return showToast("دوست کی ID یا روم کوڈ لکھیں");
+    if (!chatPeer) initChatPeer();
+    if (chatConn && chatConn.open) { try { chatConn.close(); } catch(e){} }
+    const remotePeerId = target.startsWith("GND-") ? ("gondal-chat-v12-" + target) : ("gondal-chat-v12-" + target);
+    const c = chatPeer.connect(remotePeerId, { reliable: true });
+    chatConn = c;
+    bindChatConnection(c, false);
+    document.getElementById('chatConnStatus').innerText = "⏳ جڑ رہے ہیں...";
+  }
+
+  function bindChatConnection(c, isIncoming) {
+    c.on('open', () => {
+      document.getElementById('chatConnStatus').innerText = "✅ جڑ گئے! (" + c.peer.replace("gondal-chat-v12-", "") + ")";
+      showToast("✅ Chat جڑ گیا!");
+      if (isIncoming) addBubble("👋 دوست نے چیٹ سے جڑ گیا!", false);
+    });
+    c.on('data', (data) => {
+      if (!data) return;
+      if (data.type === 'msg') addBubble(data.text, false);
+      if (data.type === 'img') addBubbleImage(data.dataUrl, false);
+    });
+    c.on('close', () => {
+      document.getElementById('chatConnStatus').innerText = "❌ دوست سے کنکشن بند ہو گیا";
+    });
+  }
+
+  function addBubble(text, isMe) {
+    const box = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (isMe ? 'me' : 'them');
+    div.innerText = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+  function addBubbleImage(dataUrl, isMe) {
+    const box = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (isMe ? 'me' : 'them');
+    const img = document.createElement('img');
+    img.src = dataUrl;
+    div.appendChild(img);
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendChatMsg() {
+    const inp = document.getElementById('chatMsgInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    if (!chatConn || !chatConn.open) return showToast("پہلے دوست کی ID سے Connect کریں");
+    chatConn.send({ type: 'msg', text: txt });
+    addBubble(txt, true);
+    inp.value = "";
+    playTone(680, 'sine', 0.06);
+  }
+
+  function sendChatPhoto(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!chatConn || !chatConn.open) return showToast("پہلے دوست سے Connect کریں");
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target.result;
+      chatConn.send({ type: 'img', dataUrl });
+      addBubbleImage(dataUrl, true);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function getMediaStream(video) {
+    const constraints = {
+      audio: true,
+      video: video ? { facingMode: currentFacing, width: { ideal: 1280 }, height: { ideal: 720 } } : false
+    };
+    return await navigator.mediaDevices.getUserMedia(constraints);
+  }
+
+  async function startCall(video) {
+    if (!chatConn || !chatConn.open) return showToast("پہلے دوست کی ID سے Connect کریں");
+    try {
+      isAudioOnlyCall = !video;
+      localStream = await getMediaStream(video);
+      showCallUI();
+      document.getElementById('localVideo').srcObject = localStream;
+      const call = chatPeer.call(chatConn.peer, localStream, { metadata: { video } });
+      activeCall = call;
+      call.on('stream', (remote) => {
+        remoteStream = remote;
+        document.getElementById('remoteVideo').srcObject = remote;
+        document.getElementById('remoteVideo').style.display = 'block';
+      });
+      call.on('close', endCall);
+      startCallTimer();
+    } catch (err) {
+      showToast("❌ Camera/Mic permission درکار ہے: " + err.name);
+    }
+  }
+
+  function startVideoCall() { startCall(true); }
+  function startAudioCall() { startCall(false); }
+
+  async function acceptIncomingCall() {
+    document.getElementById('incomingModal').style.display = 'none';
+    if (!pendingIncomingCall) return;
+    try {
+      isAudioOnlyCall = !pendingIncomingVideo;
+      localStream = await getMediaStream(pendingIncomingVideo);
+      showCallUI();
+      document.getElementById('localVideo').srcObject = localStream;
+      activeCall = pendingIncomingCall;
+      activeCall.answer(localStream);
+      activeCall.on('stream', (remote) => {
+        remoteStream = remote;
+        document.getElementById('remoteVideo').srcObject = remote;
+        document.getElementById('remoteVideo').style.display = 'block';
+      });
+      activeCall.on('close', endCall);
+      pendingIncomingCall = null;
+      startCallTimer();
+    } catch (err) {
+      showToast("❌ Mic/Camera permission denied");
+      pendingIncomingCall = null;
+    }
+  }
+
+  function rejectIncomingCall() {
+    document.getElementById('incomingModal').style.display = 'none';
+    if (pendingIncomingCall) { try { pendingIncomingCall.close(); } catch(e){} }
+    pendingIncomingCall = null;
+  }
+
+  function showCallUI() {
+    document.getElementById('callOverlay').classList.add('active');
+    document.getElementById('remoteVideo').style.display = 'block';
+  }
+
+  function startCallTimer() {
+    callSeconds = 0;
+    clearInterval(callTimer);
+    callTimer = setInterval(() => {
+      callSeconds++;
+      const m = String(Math.floor(callSeconds/60)).padStart(2,'0');
+      const s = String(callSeconds%60).padStart(2,'0');
+      document.getElementById('callTimerTxt').innerText = `🔴 LIVE ${m}:${s}`;
+    }, 1000);
+  }
+
+  function toggleMic() {
+    if (!localStream) return;
+    const track = localStream.getAudioTracks()[0];
+    if (track) { track.enabled = !track.enabled; showToast(track.enabled ? "🎤 Mic On" : "🔇 Mic Muted"); }
+  }
+  function toggleCam() {
+    if (!localStream) return;
+    const track = localStream.getVideoTracks()[0];
+    if (track) { track.enabled = !track.enabled; showToast(track.enabled ? "📷 Camera On" : "🚫 Camera Off"); }
+  }
+  function switchCamera() {
+    if (!localStream || isAudioOnlyCall) return;
+    currentFacing = currentFacing === 'user' ? 'environment' : 'user';
+    showToast("🔄 Camera: " + currentFacing);
+  }
+  function endCall() {
+    clearInterval(callTimer);
+    if (activeCall) { try { activeCall.close(); } catch(e){} activeCall = null; }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    if (remoteStream) { remoteStream.getTracks().forEach(t => t.stop()); remoteStream = null; }
+    document.getElementById('callOverlay').classList.remove('active');
+    document.getElementById('localVideo').srcObject = null;
+    document.getElementById('remoteVideo').srcObject = null;
+  }
 
   // TRADE CHART
   let prices = [], currentPrice = 0.0030;
@@ -760,13 +1471,13 @@
   let isSpinning = false;
   function initSpinWheel() {
     const canvas = document.getElementById('spinCanvas'); if(!canvas) return;
-    const ctx = canvas.getContext('2d'), size=220, c=size/2, r=size/2-4, arc=(2*Math.PI)/SPIN_PRIZES.length;
+    const ctx = canvas.getContext('2d'), size=210, c=size/2, r=size/2-4, arc=(2*Math.PI)/SPIN_PRIZES.length;
     for(let i=0;i<SPIN_PRIZES.length;i++){
       const start=i*arc, end=start+arc;
       ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,r,start,end); ctx.fillStyle=SPIN_COLORS[i]; ctx.fill(); ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
-      ctx.save(); ctx.translate(c,c); ctx.rotate(start+arc/2); ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.font="bold 13px sans-serif"; ctx.fillText(SPIN_PRIZES[i], r-14, 5); ctx.restore();
+      ctx.save(); ctx.translate(c,c); ctx.rotate(start+arc/2); ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.font="bold 12px sans-serif"; ctx.fillText(SPIN_PRIZES[i], r-14, 5); ctx.restore();
     }
-    ctx.beginPath(); ctx.arc(c,c,23,0,2*Math.PI); ctx.fillStyle="#0f172a"; ctx.fill(); ctx.strokeStyle="#fbbf24"; ctx.lineWidth=3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(c,c,22,0,2*Math.PI); ctx.fillStyle="#0f172a"; ctx.fill(); ctx.strokeStyle="#fbbf24"; ctx.lineWidth=3; ctx.stroke();
   }
   function spinWheel() {
     if (isSpinning) return;
@@ -788,12 +1499,12 @@
   function initLeaderboard(){
     try {
       gun = Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
-      gun.get('gondal_lb_v9').map().on((d,k)=>{ if(d&&d.name&&typeof d.score==='number'){ lbData[k]={id:k,name:String(d.name).slice(0,20),score:d.score}; renderLeaderboard(); } });
+      gun.get('gondal_lb_v12').map().on((d,k)=>{ if(d&&d.name&&typeof d.score==='number'){ lbData[k]={id:k,name:String(d.name).slice(0,20),score:d.score}; renderLeaderboard(); } });
     } catch(e){}
     syncLeaderboard(); renderLeaderboard();
   }
   let lbTimer=null;
-  function syncLeaderboard(){ if(!gun) return; clearTimeout(lbTimer); lbTimer=setTimeout(()=>gun.get('gondal_lb_v9').get(String(state.userId)).put({name:state.userName||"Gondal",score:state.score,updated:Date.now()}),2000); }
+  function syncLeaderboard(){ if(!gun) return; clearTimeout(lbTimer); lbTimer=setTimeout(()=>gun.get('gondal_lb_v12').get(String(state.userId)).put({name:state.userName||"Gondal",score:state.score,updated:Date.now()}),2000); }
   function renderLeaderboard(){
     const el=document.getElementById('leaderboardList'); if(!el) return;
     const map={}; SEED_PLAYERS.forEach(p=>map[p.id]=p); Object.values(lbData).forEach(p=>map[p.id]=p);
@@ -805,7 +1516,7 @@
     }).join('');
   }
 
-  // ================= LIVE FIREBASE AUTH =================
+  // FIREBASE AUTH
   async function realGoogleAuth() {
     if (!firebaseAuth) return showToast("⚠️ Firebase لوڈ نہیں ہوا");
     try {
@@ -834,23 +1545,17 @@
     if (!firebaseAuth) return showToast("Firebase Auth تیار نہیں");
     try {
       const cred = await firebaseAuth.signInWithEmailAndPassword(email, pass).catch(async (err) => {
-        if (err.code === 'auth/user-not-found') {
-          return await firebaseAuth.createUserWithEmailAndPassword(email, pass);
-        }
+        if (err.code === 'auth/user-not-found') return await firebaseAuth.createUserWithEmailAndPassword(email, pass);
         throw err;
       });
       if (cred && cred.user && !cred.user.emailVerified) {
         await cred.user.sendEmailVerification();
         showToast("📧 Verification Link Gmail پر بھیج دیا گیا!");
-      } else {
-        showToast("✅ Gmail Verified Login!");
-      }
+      } else showToast("✅ Gmail Verified Login!");
       state.email = email;
       handleFirebaseUser(cred.user);
       saveState();
-    } catch (err) {
-      showToast("❌ Auth Error: " + err.code);
-    }
+    } catch (err) { showToast("❌ Auth Error: " + err.code); }
   }
 
   async function sendRealPhoneOTP() {
@@ -858,15 +1563,11 @@
     if (!/^\+?[0-9\s\-]{8,18}$/.test(phone)) return showToast("+92... کے ساتھ نمبر لکھیں");
     if (!firebaseAuth) return showToast("Firebase Auth تیار نہیں");
     try {
-      if (!window.recaptchaVerifier) {
-        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
-      }
+      if (!window.recaptchaVerifier) window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
       confirmationResult = await firebaseAuth.signInWithPhoneNumber(phone, window.recaptchaVerifier);
       state.phone = phone;
       showToast("📲 Real SMS OTP بھیج دیا گیا!");
-    } catch (err) {
-      showToast("❌ SMS Error: " + err.code);
-    }
+    } catch (err) { showToast("❌ SMS Error: " + err.code); }
   }
 
   async function verifyRealPhoneOTP() {
@@ -878,34 +1579,22 @@
       handleFirebaseUser(res.user);
       showToast("✅ Phone Verified!");
       saveState();
-    } catch (err) {
-      showToast("❌ غلط OTP");
-    }
+    } catch (err) { showToast("❌ غلط OTP"); }
   }
 
-  // ================= REAL TOTP QR & VERIFY =================
+  // TOTP
   function getTotpUri() {
     return `otpauth://totp/GondalCoin:${encodeURIComponent(state.userName || 'Gondal')}?secret=${state.totpSecret}&issuer=GondalCoin`;
   }
   function renderTotpQR() {
-    const secEl = document.getElementById('totpSecretTxt');
-    const qrEl = document.getElementById('totpQrImg');
+    const secEl = document.getElementById('totpSecretTxt'), qrEl = document.getElementById('totpQrImg');
     if (secEl) secEl.innerText = state.totpSecret;
-    if (qrEl) qrEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(getTotpUri());
+    if (qrEl) qrEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(getTotpUri());
   }
-  function copyTotpKeyOnly() {
-    navigator.clipboard.writeText(state.totpSecret);
-    showToast("📋 صرف Secret Key کاپی: " + state.totpSecret);
-  }
-  function copyTotpUri() {
-    navigator.clipboard.writeText(getTotpUri());
-    showToast("🔗 URI کاپی ہو گیا");
-  }
+  function copyTotpKeyOnly() { navigator.clipboard.writeText(state.totpSecret); showToast("📋 Copy Secret: " + state.totpSecret); }
+  function copyTotpUri() { navigator.clipboard.writeText(getTotpUri()); showToast("🔗 URI کاپی ہو گیا"); }
   async function showLiveTotp() {
-    try {
-      const code = await generateTOTP(state.totpSecret);
-      showToast("🔐 Live 2FA Code: " + code);
-    } catch(e) { showToast("WebCrypto error"); }
+    try { const code = await generateTOTP(state.totpSecret); showToast("🔐 Live 2FA Code: " + code); } catch(e){ showToast("WebCrypto error"); }
   }
   async function verifyTotpCode() {
     const inp = document.getElementById('totpCodeInput').value.trim();
@@ -916,9 +1605,7 @@
         state.totpEnabled = true; saveState(); updateUI();
         playTone(920, 'triangle', 0.2);
         showToast("🔐 Real 2FA Enable ہو گیا!");
-      } else {
-        showToast("❌ کوڈ غلط! Live Code دیکھیں");
-      }
+      } else showToast("❌ کوڈ غلط! Live Code دیکھیں");
     } catch(e){ showToast("TOTP error"); }
   }
 
@@ -931,13 +1618,20 @@
   function switchTab(tab, el, isTop){
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-    document.querySelectorAll('.top-icon-btn').forEach(t=>t.classList.remove('active-top'));
+    document.querySelectorAll('.nav-item-center').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.top-q-btn').forEach(t=>t.classList.remove('active-top'));
+
     document.getElementById('view-'+tab).classList.add('active');
-    if (isTop) { if(el) el.classList.add('active-top'); } else { if(el) el.classList.add('active'); }
+    if (isTop) { if(el) el.classList.add('active-top'); }
+    else {
+      if (el) el.classList.add(tab === 'shorts' ? 'active' : 'active');
+    }
     if(tab==='rank') renderLeaderboard();
+    if(tab==='shorts') renderShortsFeed();
     if(tab==='nft') renderNftCards();
     if(tab==='trade') { drawTradeChart(); updateHoldUI(); }
-    if(tab==='account') renderTotpQR();
+    if(tab==='account') { renderTotpQR(); renderAvatar(); }
+    if(tab==='chat') initChatPeer();
     if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
   }
   function showToast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
