@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Gondal Coin v16 - 1200 NFTs, Tap Popup & Mega Ecosystem</title>
+<title>Gondal Coin v17 - 1200 NFTs, Streak, Quests, Shorts & Trading</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
@@ -43,8 +43,8 @@
   .combo-txt { font-size: 11px; font-weight: 800; color: #38bdf8; }
   .tap-upg-btn { background: linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; border:none; padding:6px 10px; border-radius:9px; font-size:11px; font-weight:900; cursor:pointer; box-shadow:0 0 10px rgba(56,189,248,0.4); }
   .passive-collect-btn { background: linear-gradient(135deg,#4ade80,#16a34a); color:#000; border:none; padding:6px 10px; border-radius:9px; font-size: 11px; font-weight:900; cursor:pointer; }
-  .tap-area { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 245px; }
-  .tap-coin { width: min(68vw, 255px); height: min(68vw, 255px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 50%, #92400e 100%); border: 8px solid #fef9c3; box-shadow: 0 0 60px rgba(245,158,11,0.85), inset 0 0 30px rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 86px; font-weight: 900; color: #451a03; cursor: pointer; transition: transform 0.05s ease; animation: pulseGlow 2s infinite alternate; }
+  .tap-area { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 235px; }
+  .tap-coin { width: min(68vw, 250px); height: min(68vw, 250px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 50%, #92400e 100%); border: 8px solid #fef9c3; box-shadow: 0 0 60px rgba(245,158,11,0.85), inset 0 0 30px rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 84px; font-weight: 900; color: #451a03; cursor: pointer; transition: transform 0.05s ease; animation: pulseGlow 2s infinite alternate; }
   .tap-coin:active { transform: scale(0.88); }
   @keyframes pulseGlow { from { box-shadow: 0 0 45px rgba(245,158,11,0.6), inset 0 0 25px rgba(255,255,255,0.5); } to { box-shadow: 0 0 75px rgba(251,191,36,0.95), inset 0 0 35px rgba(255,255,255,0.7); } }
   .floating-num { position: absolute; font-size: 30px; font-weight: 900; color: #fef08a; pointer-events: none; animation: floatUp 0.75s ease-out forwards; text-shadow: 0 2px 10px #000; z-index: 10; }
@@ -54,6 +54,22 @@
   .energy-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; font-weight: 600; }
   .energy-bar-bg { width: 100%; height: 7px; background: rgba(0,0,0,0.45); border-radius: 10px; overflow: hidden; }
   .energy-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); border-radius: 10px; transition: width 0.2s; }
+
+  /* Daily Streak & Quests */
+  .daily-streak-banner { width: 100%; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(244,63,94,0.22), rgba(251,191,36,0.22)); border: 1px solid #fbbf24; border-radius: 12px; padding: 7px 11px; margin: 4px 0; cursor: pointer; box-shadow: 0 0 14px rgba(251,191,36,0.2); }
+  .daily-streak-banner .left { font-size: 11px; font-weight: 900; color: #fde047; }
+  .daily-streak-banner .right { font-size: 10px; font-weight: 800; color: #38bdf8; background: rgba(15,23,42,0.7); padding: 4px 8px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.4); }
+  .streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; margin-bottom: 10px; }
+  .streak-day { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 9px; padding: 6px 2px; text-align: center; font-size: 9px; font-weight: 800; color: #94a3b8; }
+  .streak-day.done { background: rgba(74,222,128,0.22); border-color: #4ade80; color: #86efac; }
+  .streak-day.today { background: linear-gradient(135deg,#fbbf24,#f43f5e); border-color: #fff; color: #000; box-shadow: 0 0 10px rgba(251,191,36,0.6); }
+  .quest-item { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 9px 10px; margin-bottom: 7px; }
+  .quest-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; }
+  .quest-title { font-size: 12px; font-weight: 800; color: #fff; }
+  .quest-prog-txt { font-size: 11px; font-weight: 800; color: #38bdf8; }
+  .quest-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .quest-bar-bg { flex: 1; height: 7px; background: rgba(0,0,0,0.5); border-radius: 8px; overflow: hidden; }
+  .quest-bar-fill { height: 100%; background: linear-gradient(90deg,#38bdf8,#4ade80); border-radius: 8px; transition: width 0.25s; }
 
   .section-title { width: 100%; font-size: 15px; font-weight: 800; color: #fbbf24; margin-bottom: 7px; text-align: left; }
   .card { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 13px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 7px; }
@@ -66,7 +82,7 @@
   .action-btn.red { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; }
   .input-box { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 12px; margin-bottom: 6px; text-align: center; }
 
-  /* ================= NFT CATEGORIES & 1200 CARDS ================= */
+  /* NFT Categories & 1200 Cards */
   .nft-cat-scroll { display: flex; gap: 6px; width: 100%; overflow-x: auto; padding-bottom: 5px; margin-bottom: 8px; }
   .nft-cat-pill { padding: 6px 11px; border-radius: 18px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1; cursor: pointer; white-space: nowrap; }
   .nft-cat-pill.active { background: linear-gradient(135deg,#fbbf24,#d97706); color: #000; border-color: #fde047; }
@@ -233,7 +249,6 @@
         <h3>⚡ Tap Power & Energy Upgrades</h3>
         <button class="action-btn red" style="padding:5px 10px;" onclick="closeTapUpgPopup()">✖ Close</button>
       </div>
-
       <div class="card">
         <div class="card-info">
           <h4>⚡ Multitap (Tap Power)</h4>
@@ -241,7 +256,6 @@
         </div>
         <button class="action-btn" id="btnUpgradeTap" onclick="upgradeTap()">Cost: 500</button>
       </div>
-
       <div class="card">
         <div class="card-info">
           <h4>🔋 Max Energy Limit (+500)</h4>
@@ -249,7 +263,6 @@
         </div>
         <button class="action-btn blue" id="btnUpgradeEnergy" onclick="upgradeEnergy()">Cost: 1000</button>
       </div>
-
       <div class="card">
         <div class="card-info">
           <h4>♻️ Energy Recharge Speed (+1/s)</h4>
@@ -257,6 +270,22 @@
         </div>
         <button class="action-btn green" id="btnUpgradeRecharge" onclick="upgradeRecharge()">Cost: 1500</button>
       </div>
+    </div>
+  </div>
+
+  <!-- DAILY STREAK & QUESTS POPUP -->
+  <div class="shorts-popup-overlay" id="dailyQuestOverlay" style="z-index:1600;" onclick="if(event.target===this) closeDailyQuestPopup()">
+    <div class="shorts-popup-sheet">
+      <div class="popup-handle"></div>
+      <div class="popup-header">
+        <h3>📅 Daily Streak & 🎯 Quests</h3>
+        <button class="action-btn red" style="padding:5px 10px;" onclick="closeDailyQuestPopup()">✖ Close</button>
+      </div>
+      <div style="font-size:12px; color:#cbd5e1; margin-bottom:6px; font-weight:800;">🔥 7-Day Login Streak (مسلسل لاگ ان انعامات):</div>
+      <div class="streak-grid" id="streakGrid"></div>
+      <div style="font-size:12px; color:#cbd5e1; margin:8px 0 6px; font-weight:800;">🎯 Daily Quests (روزانہ کے ٹاسک مکمل کریں):</div>
+      <div id="questsListWrap"></div>
+      <div id="questAllBonusWrap" style="margin-top:8px;"></div>
     </div>
   </div>
 
@@ -329,6 +358,13 @@
         <div class="balance-label">GONDAL COIN (GND)</div>
         <div class="balance-amount"><span class="coin-mini">G</span><span id="score">0</span></div>
       </div>
+
+      <!-- Daily Streak Banner -->
+      <div class="daily-streak-banner" onclick="openDailyQuestPopup()">
+        <div class="left">📅 Day <span id="streakDayNum">1</span> Streak • 🎯 Quests (<span id="questDoneCount">0</span>/5)</div>
+        <div class="right">کھولیں ➔</div>
+      </div>
+
       <div class="combo-bar-wrap">
         <div class="combo-txt" id="comboTxt">🔥 Combo: x1</div>
         <button class="tap-upg-btn" onclick="openTapUpgPopup()">⚡ Tap Upgrades</button>
@@ -374,8 +410,6 @@
         </div>
         <button class="action-btn green" id="collectBtn2" onclick="collectPassive()">💎 Collect</button>
       </div>
-
-      <!-- Category Pills -->
       <div class="nft-cat-scroll" id="nftCatScroll">
         <div class="nft-cat-pill active" onclick="setNftCategory('all', this)">🌐 All (1200)</div>
         <div class="nft-cat-pill" onclick="setNftCategory('diamond', this)">💎 Diamond (200)</div>
@@ -384,10 +418,7 @@
         <div class="nft-cat-pill" onclick="setNftCategory('silver', this)">🥈 Silver (250)</div>
         <div class="nft-cat-pill" onclick="setNftCategory('bronze', this)">🥉 Bronze (300)</div>
       </div>
-
       <div class="nft-grid" id="nftGrid"></div>
-
-      <!-- Pagination -->
       <div class="nft-pager">
         <button class="action-btn blue" onclick="prevNftPage()">◀ Prev</button>
         <span id="nftPageTxt">Page 1 / 100</span>
@@ -640,7 +671,7 @@
 
   const BOT_USERNAME = "GondalCoinGameBot";
   const APP_SHORT_NAME = "play";
-  const WEBSITE_BASE = "https://gondal-coin9.github.io/gondal-coin/?v=16";
+  const WEBSITE_BASE = "https://gondal-coin9.github.io/gondal-coin/?v=17";
   const LEVEL_TARGETS = [0, 500, 2000, 5000, 10000, 25000, 50000, 100000, 250000, 500000];
 
   const FIREBASE_CONFIG = {
@@ -705,6 +736,7 @@
   ];
 
   const ALL_NFT_CARDS = [];
+  const NFT_MAP = {};
   (function buildAllNftCards() {
     let idx = 1;
     NFT_TIERS.forEach((tier) => {
@@ -714,7 +746,7 @@
         const inc = Math.floor(tier.minInc + (tier.maxInc - tier.minInc) * Math.pow(frac, 1.5));
         const art = tier.arts[i % tier.arts.length];
         const num = String(i + 1).padStart(3, "0");
-        ALL_NFT_CARDS.push({
+        const card = {
           id: `nft_${tier.cat}_${i+1}`,
           name: `${art} ${tier.prefix} #${num}`,
           rarity: tier.label,
@@ -724,7 +756,9 @@
           baseInc: inc,
           art: art,
           globalIndex: idx++
-        });
+        };
+        ALL_NFT_CARDS.push(card);
+        NFT_MAP[card.id] = card;
       }
     });
   })();
@@ -737,23 +771,17 @@
     if (nftCategoryFilter === "all") return ALL_NFT_CARDS;
     return ALL_NFT_CARDS.filter(c => c.cat === nftCategoryFilter);
   }
-
   function setNftCategory(cat, el) {
-    nftCategoryFilter = cat;
-    nftPage = 0;
+    nftCategoryFilter = cat; nftPage = 0;
     document.querySelectorAll('#nftCatScroll .nft-cat-pill').forEach(p => p.classList.remove('active'));
     if (el) el.classList.add('active');
     renderNftCards();
   }
-
-  function prevNftPage() {
-    if (nftPage > 0) { nftPage--; renderNftCards(); }
-  }
+  function prevNftPage() { if (nftPage > 0) { nftPage--; renderNftCards(); } }
   function nextNftPage() {
     const totalPages = Math.ceil(getFilteredNfts().length / NFT_PAGE_SIZE);
     if (nftPage < totalPages - 1) { nftPage++; renderNftCards(); }
   }
-
   function getNftLevel(id) { return (state.nfts && state.nfts[id]) ? state.nfts[id] : 0; }
   function getNftCost(card) { return Math.floor(card.baseCost * Math.pow(1.45, getNftLevel(card.id))); }
   function getNftInc(card) { return getNftLevel(card.id) * card.baseInc; }
@@ -766,7 +794,7 @@
         const lvl = state.nfts[id];
         if (lvl > 0) {
           ownedCount++;
-          const card = ALL_NFT_CARDS.find(c => c.id === id);
+          const card = NFT_MAP[id];
           if (card) total += lvl * card.baseInc;
         }
       }
@@ -806,15 +834,163 @@
   }
 
   function buyNft(id) {
-    const c = ALL_NFT_CARDS.find(x => x.id === id); if (!c) return;
+    const c = NFT_MAP[id]; if (!c) return;
     const cost = getNftCost(c);
     if (state.score < cost) return showToast("کافی GND نہیں");
     updatePassiveIncome();
     state.score -= cost;
     state.nfts[id] = getNftLevel(id) + 1;
+    state.questProgress.nfts = (state.questProgress.nfts || 0) + 1;
+    updateDailyBanner();
     playTone(750, 'triangle', 0.18);
     showToast(`💎 ${c.name} Mint! Lvl ${state.nfts[id]}`);
     updateUI(); renderNftCards(); saveState();
+  }
+
+  // ================= DAILY STREAK & QUESTS =================
+  const QUESTS = [
+    { id: "taps", title: "🪙 200 بار سکہ ٹیپ کریں", target: 200, reward: 5000, xp: 20 },
+    { id: "nfts", title: "💎 کوئی 1 NFT منٹ یا پسیو انکم جمع کریں", target: 1, reward: 8000, xp: 30 },
+    { id: "shorts", title: "🎬 کوئی Short ویڈیو دیکھیں یا لائک کریں", target: 1, reward: 5000, xp: 20 },
+    { id: "pvp", title: "⚔️ 1 بار PvP مقابلہ مکمل کریں", target: 1, reward: 10000, xp: 40 },
+    { id: "trade", title: "📈 1 بار Trade یا Hold شروع کریں", target: 1, reward: 7000, xp: 30 }
+  ];
+
+  function todayDateStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function checkDailyResetAndStreak() {
+    const today = todayDateStr();
+    let toastMsg = "";
+    if (state.questDate !== today) {
+      state.questDate = today;
+      state.questProgress = { taps: 0, nfts: 0, shorts: 0, pvp: 0, trade: 0 };
+      state.questClaimed = {};
+      state.questAllClaimed = false;
+    }
+    if (state.lastStreakDate !== today) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const yStr = y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
+      if (state.lastStreakDate === yStr) {
+        state.streakCount = Math.min(7, (state.streakCount || 1) + 1);
+      } else {
+        state.streakCount = 1;
+      }
+      state.lastStreakDate = today;
+      const streakRewards = [0, 2000, 4000, 6000, 9000, 13000, 18000, 25000];
+      const reward = streakRewards[state.streakCount] || 2000;
+      state.score += reward;
+      addCreatorXp(15);
+      toastMsg = `🔥 Day ${state.streakCount} Streak Reward: +${reward.toLocaleString()} GND!`;
+    }
+    if (toastMsg) setTimeout(() => showToast(toastMsg), 900);
+  }
+
+  function openDailyQuestPopup() {
+    renderDailyQuestPopup();
+    document.getElementById('dailyQuestOverlay').classList.add('open');
+  }
+  function closeDailyQuestPopup() {
+    document.getElementById('dailyQuestOverlay').classList.remove('open');
+  }
+
+  function renderDailyQuestPopup() {
+    const streakCount = state.streakCount || 1;
+    const rewards = [2000, 4000, 6000, 9000, 13000, 18000, 25000];
+    const grid = document.getElementById('streakGrid');
+    if (grid) {
+      grid.innerHTML = rewards.map((r, idx) => {
+        const day = idx + 1;
+        const cls = day < streakCount ? "done" : (day === streakCount ? "today" : "");
+        return `<div class="streak-day ${cls}">
+          <div>Day ${day}</div>
+          <div style="font-size:8px;margin-top:2px;">${day < streakCount ? "✔" : "+" + (r/1000) + "k"}</div>
+        </div>`;
+      }).join("");
+    }
+
+    const wrap = document.getElementById('questsListWrap');
+    let doneCount = 0;
+    const allClaimed = QUESTS.every(q => state.questClaimed && state.questClaimed[q.id]);
+
+    if (wrap) {
+      wrap.innerHTML = QUESTS.map(q => {
+        const cur = Math.min(q.target, (state.questProgress && state.questProgress[q.id]) || 0);
+        const pct = Math.round((cur / q.target) * 100);
+        const isDone = cur >= q.target;
+        const isClaimed = !!(state.questClaimed && state.questClaimed[q.id]);
+        if (isClaimed || isDone) doneCount++;
+        return `<div class="quest-item">
+          <div class="quest-top">
+            <span class="quest-title">${q.title}</span>
+            <span class="quest-prog-txt">${cur}/${q.target}</span>
+          </div>
+          <div class="quest-bottom">
+            <div class="quest-bar-bg"><div class="quest-bar-fill" style="width:${pct}%;"></div></div>
+            <button class="action-btn ${isClaimed ? '' : 'green'}" style="padding:5px 10px; font-size:10px;" 
+              ${(!isDone || isClaimed) ? 'disabled' : ''} onclick="claimDailyQuest('${q.id}')">
+              ${isClaimed ? '✔ Claimed' : (isDone ? 'Claim +' + q.reward.toLocaleString() : 'Pending')}
+            </button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    const bonusWrap = document.getElementById('questAllBonusWrap');
+    if (bonusWrap) {
+      if (state.questAllClaimed) {
+        bonusWrap.innerHTML = `<div class="card" style="border-color:#4ade80; background:rgba(74,222,128,0.15); justify-content:center; font-weight:900; color:#86efac; padding:10px;">🏆 آج کے تمام Quests مکمل! +25,000 GND بونس مل گیا ✔</div>`;
+      } else if (allClaimed) {
+        bonusWrap.innerHTML = `<button class="action-btn green" style="width:100%; padding:11px; font-size:13px; font-weight:900;" onclick="claimAllQuestsBonus()">🎁 Mega Bonus Claim کریں (+25,000 GND)</button>`;
+      } else {
+        bonusWrap.innerHTML = `<div class="card" style="justify-content:center; font-size:11px; color:#94a3b8; padding:8px;">پانچوں Quests Claim کرنے پر +25,000 GND کا میگا بونس ملے گا!</div>`;
+      }
+    }
+    updateDailyBanner(doneCount);
+  }
+
+  function updateDailyBanner(forcedDone) {
+    const doneEl = document.getElementById('questDoneCount');
+    const dayEl = document.getElementById('streakDayNum');
+    if (dayEl) dayEl.innerText = state.streakCount || 1;
+    if (doneEl) {
+      if (typeof forcedDone === "number") doneEl.innerText = forcedDone;
+      else {
+        let c = 0;
+        QUESTS.forEach(q => {
+          const cur = (state.questProgress && state.questProgress[q.id]) || 0;
+          if (cur >= q.target || (state.questClaimed && state.questClaimed[q.id])) c++;
+        });
+        doneEl.innerText = c;
+      }
+    }
+  }
+
+  function claimDailyQuest(qid) {
+    const q = QUESTS.find(x => x.id === qid); if (!q) return;
+    if (state.questClaimed[qid]) return;
+    const cur = (state.questProgress && state.questProgress[qid]) || 0;
+    if (cur < q.target) return showToast("پہلے یہ ٹاسک مکمل کریں!");
+    state.questClaimed[qid] = true;
+    state.score += q.reward;
+    addCreatorXp(q.xp);
+    playTone(900, "triangle", 0.2);
+    showToast(`🎉 Quest مکمل! +${q.reward.toLocaleString()} GND`);
+    updateUI(); saveState(); renderDailyQuestPopup();
+  }
+
+  function claimAllQuestsBonus() {
+    if (state.questAllClaimed) return;
+    const allClaimed = QUESTS.every(q => state.questClaimed && state.questClaimed[q.id]);
+    if (!allClaimed) return showToast("پہلے پانچوں Quests claim کریں");
+    state.questAllClaimed = true;
+    state.score += 25000;
+    addCreatorXp(100);
+    playTone(1050, "triangle", 0.3);
+    showToast("🏆 میگا بونس! +25,000 GND مل گئے!");
+    updateUI(); saveState(); renderDailyQuestPopup();
   }
 
   // ================= STATE & TAP POPUP =================
@@ -828,17 +1004,14 @@
     lastEnergyTime: Date.now(), lastPassiveTime: Date.now(), unclaimedPassive: 0,
     userId: "guest", userName: "Gondal", lastSpin: 0, lastShareReward: 0,
     combo: 0, lastTapTime: 0, activeHolds: [], chatId: "", shortsFilter: "foryou",
-    referredBy: "", refXp: 0, refProfitPool: 0, referrals: []
+    referredBy: "", refXp: 0, refProfitPool: 0, referrals: [],
+    questDate: "", questProgress: { taps: 0, nfts: 0, shorts: 0, pvp: 0, trade: 0 },
+    questClaimed: {}, questAllClaimed: false, lastStreakDate: "", streakCount: 0
   };
   let selectedHold = { mins: 1, mult: 1.15 };
 
-  function openTapUpgPopup() {
-    document.getElementById('tapUpgOverlay').classList.add('open');
-    updateUI();
-  }
-  function closeTapUpgPopup() {
-    document.getElementById('tapUpgOverlay').classList.remove('open');
-  }
+  function openTapUpgPopup() { document.getElementById('tapUpgOverlay').classList.add('open'); updateUI(); }
+  function closeTapUpgPopup() { document.getElementById('tapUpgOverlay').classList.remove('open'); }
 
   function getLevel(score){ let l=1; for(let i=0;i<LEVEL_TARGETS.length;i++){ if(score>=LEVEL_TARGETS[i]) l=i+1; } return l; }
   function getNextTarget(score){ const l=getLevel(score); return LEVEL_TARGETS[l]||(score+500000); }
@@ -856,7 +1029,7 @@
   function notifyReferrerOfLevelUp(inviteeLvl, earnedAmt) {
     if (state.referredBy && gun) {
       const comm = Math.round(earnedAmt * 0.15);
-      gun.get('gondal_ref_comm_v15').get(state.referredBy).put({ lastFrom: state.userName, inviteeLvl, comm, time: Date.now() });
+      gun.get('gondal_ref_comm_v17').get(state.referredBy).put({ lastFrom: state.userName, inviteeLvl, comm, time: Date.now() });
     }
   }
   function getRefLevel() { return Math.min(10, Math.floor((state.refXp || 0) / 150) + 1); }
@@ -900,7 +1073,7 @@
     if (!startParam && urlParams.get("ref")) startParam = "ref_" + urlParams.get("ref");
 
     if (!state.chatId) state.chatId = "GND-" + String(state.userId).slice(-4) + Math.floor(10 + Math.random()*89);
-    const saved = localStorage.getItem("gondal_state_v16_" + state.userId);
+    const saved = localStorage.getItem("gondal_state_v17_" + state.userId);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -909,6 +1082,8 @@
         parsed.lastEnergyTime = Date.now();
         state = { ...state, ...parsed };
         if (!state.social) state.social = { yt: "", tt: "", ig: "" };
+        if (!state.questProgress) state.questProgress = { taps: 0, nfts: 0, shorts: 0, pvp: 0, trade: 0 };
+        if (!state.questClaimed) state.questClaimed = {};
       } catch(e){}
     }
     if (startParam && startParam.startsWith("ref_") && !state.referredBy) {
@@ -920,6 +1095,7 @@
       }
     }
     if (!state.totpSecret) state.totpSecret = makeBase32Secret(16);
+    checkDailyResetAndStreak();
     renderAvatar();
     document.getElementById('myChatIdTxt').innerText = state.chatId;
     initFirebase();
@@ -937,15 +1113,16 @@
     initChatPeer();
     renderMyVideosList();
     updateReferralUI();
+    updateDailyBanner();
   }
 
   let saveTimer = null;
   function saveState() {
     state.lastEnergyTime = Date.now();
-    localStorage.setItem("gondal_state_v16_" + state.userId, JSON.stringify(state));
+    localStorage.setItem("gondal_state_v17_" + state.userId, JSON.stringify(state));
     if (tg.CloudStorage) {
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => tg.CloudStorage.setItem("gondal_state_v16_" + state.userId, JSON.stringify(state)), 1500);
+      saveTimer = setTimeout(() => tg.CloudStorage.setItem("gondal_state_v17_" + state.userId, JSON.stringify(state)), 1500);
     }
     syncLeaderboard();
     syncProfileToGun();
@@ -1094,7 +1271,7 @@
   function initShortsSystem() {
     try {
       if (!gun) gun = Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
-      gunShorts = gun.get('gondal_shorts_v16');
+      gunShorts = gun.get('gondal_shorts_v17');
       gunShorts.map().on((d, k) => {
         if (d && d.title) {
           shortsData[k] = {
@@ -1107,7 +1284,7 @@
           renderShortsFeed();
         }
       });
-      const localShorts = localStorage.getItem("gondal_local_shorts_v16");
+      const localShorts = localStorage.getItem("gondal_local_shorts_v17");
       if (localShorts) {
         try { JSON.parse(localShorts).forEach(s => { shortsData[s.id] = s; }); } catch(e){}
       }
@@ -1235,9 +1412,9 @@
       };
       shortsData[id] = newShort;
       try {
-        const locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v16") || "[]");
+        const locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v17") || "[]");
         locals.unshift(newShort);
-        localStorage.setItem("gondal_local_shorts_v16", JSON.stringify(locals.slice(0, 10)));
+        localStorage.setItem("gondal_local_shorts_v17", JSON.stringify(locals.slice(0, 10)));
       } catch(err){}
       if (gunShorts) gunShorts.get(id).put(newShort);
       document.getElementById('shortTitleInput').value = "";
@@ -1254,9 +1431,9 @@
     if (String(s.ownerId) !== String(state.userId)) return showToast("⚠️ صرف اپنی ویڈیو ڈیلیٹ کر سکتے ہیں");
     delete shortsData[id];
     try {
-      let locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v16") || "[]");
+      let locals = JSON.parse(localStorage.getItem("gondal_local_shorts_v17") || "[]");
       locals = locals.filter(x => x.id !== id);
-      localStorage.setItem("gondal_local_shorts_v16", JSON.stringify(locals));
+      localStorage.setItem("gondal_local_shorts_v17", JSON.stringify(locals));
     } catch(e){}
     if (gunShorts) gunShorts.get(id).put({ title: null, deleted: true });
     showToast("🗑️ ویڈیو ڈیلیٹ ہو گئی!");
@@ -1267,6 +1444,8 @@
     const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
     const s = list[id]; if (!s) return;
     s.views = (s.views || 0) + 1;
+    state.questProgress.shorts = (state.questProgress.shorts || 0) + 1;
+    updateDailyBanner();
     if (!state.viewedRewards) state.viewedRewards = {};
     if (!state.viewedRewards[id]) {
       state.viewedRewards[id] = true; state.score += 50;
@@ -1282,6 +1461,8 @@
     const list = { ...SEED_SHORTS.reduce((a,s)=>{a[s.id]=s;return a;},{}), ...shortsData };
     const s = list[id]; if (!s) return;
     const mult = getCreatorMultiplier();
+    state.questProgress.shorts = (state.questProgress.shorts || 0) + 1;
+    updateDailyBanner();
     if (action === 'like') {
       s.likes = (s.likes || 0) + 1; state.score += Math.round(200 * mult); addCreatorXp(5);
       showToast(`❤️ Like Reward: +${Math.round(200 * mult).toLocaleString()} GND`);
@@ -1356,6 +1537,8 @@
     updatePassiveIncome(); const amt = Math.floor(state.unclaimedPassive);
     if (amt <= 0) return showToast("⏳ پہلے NFT کارڈ خریدیں");
     state.score += amt; state.unclaimedPassive = 0; state.lastPassiveTime = Date.now();
+    state.questProgress.nfts = (state.questProgress.nfts || 0) + 1;
+    updateDailyBanner();
     playTone(880, 'sine', 0.15); showToast(`💎 پسیو NFT انکم: +${amt.toLocaleString()} GND`);
     updateUI(); renderNftCards(); saveState();
   }
@@ -1372,7 +1555,6 @@
     document.getElementById('creatorLevelTxt').innerText = "Lvl " + getCreatorLevel(state.creatorXp);
     document.getElementById('creatorMultTxt').innerText = "x" + getCreatorMultiplier().toFixed(1);
 
-    // Tap Popup UI
     if (document.getElementById('popTapPwrTxt')) {
       document.getElementById('popTapPwrTxt').innerText = state.tapPower;
       document.getElementById('popMaxEnTxt').innerText = state.maxEnergy;
@@ -1414,6 +1596,8 @@
     const isCrit = state.combo >= 8 && Math.random() < 0.2;
     let gain = Math.round(state.tapPower * comboMult); if (isCrit) gain *= 5;
     const oldSc = state.score; state.score += gain; state.energy -= 1;
+    state.questProgress.taps = (state.questProgress.taps || 0) + 1;
+    if (state.questProgress.taps % 5 === 0) updateDailyBanner();
     checkLevelUp(oldSc, state.score); updateUI();
     playTone(isCrit ? 1150 : 540 + Math.min(300, state.combo * 15), isCrit ? 'sawtooth' : 'sine', 0.06);
     if (navigator.vibrate) navigator.vibrate(isCrit ? 35 : 10);
@@ -1461,6 +1645,8 @@
     if (amt < 100) return showToast("کم از کم 100 GND لکھیں");
     if (state.score < amt) return showToast("کافی GND نہیں");
     state.score -= amt;
+    state.questProgress.trade = (state.questProgress.trade || 0) + 1;
+    updateDailyBanner();
     const endTime = Date.now() + selectedHold.mins * 60 * 1000;
     const payout = Math.floor(amt * selectedHold.mult);
     state.activeHolds.push({ id: Date.now(), amt, payout, endTime, mins: selectedHold.mins, mult: selectedHold.mult });
@@ -1503,7 +1689,7 @@
     document.getElementById('pvpTimer').innerText="⏱️ 02:30"; document.getElementById('pvpProgress').style.width="100%";
     document.getElementById('pvpStatus').innerText=t; document.getElementById('pvpTapBtn').disabled=true;
   }
-  function getRoomPeerId(c){ return "gondal-pvp-v16-"+c.trim().toLowerCase().replace(/[^a-z0-9]/g,""); }
+  function getRoomPeerId(c){ return "gondal-pvp-v17-"+c.trim().toLowerCase().replace(/[^a-z0-9]/g,""); }
   function hostPvP(){
     const code=document.getElementById('pvpRoomInput').value; if(code.trim().length<3) return showToast("روم کوڈ لکھیں");
     cleanupPeer(); resetPvPUI("روم بن رہا ہے (02:30)...");
@@ -1534,6 +1720,8 @@
   function pvpTap(){ if(!pvpActive) return; pvpMyTaps++; document.getElementById('pvpMyScore').innerText=pvpMyTaps; playTone(620,'sine',0.04); if(conn&&conn.open) conn.send({type:'tap',taps:pvpMyTaps}); }
   function endPvPBattle(){
     pvpActive=false; clearInterval(pvpInterval); document.getElementById('pvpTapBtn').disabled=true;
+    state.questProgress.pvp = (state.questProgress.pvp || 0) + 1;
+    updateDailyBanner();
     let msg="";
     if(pvpMyTaps>pvpOppTaps){ state.score+=10000; msg="🏆 2.5m جیت! +10,000 GND"; }
     else if(pvpMyTaps<pvpOppTaps){ state.score+=1000; msg="😢 ہار، تسلی +1,000 GND"; }
@@ -1552,7 +1740,7 @@
     if (chatPeer) return;
     try {
       const cleanId = state.chatId.replace(/[^a-zA-Z0-9\-]/g, "");
-      chatPeer = new Peer("gondal-chat-v16-" + cleanId);
+      chatPeer = new Peer("gondal-chat-v17-" + cleanId);
       chatPeer.on('open', () => { document.getElementById('chatConnStatus').innerText = "🟢 آن لائن (" + state.chatId + ")"; });
       chatPeer.on('connection', (c) => { if (chatConn && chatConn.open) { try { chatConn.close(); } catch(e){} } chatConn = c; bindChatConnection(c, true); });
       chatPeer.on('call', (call) => {
@@ -1579,12 +1767,12 @@
     if (!target) return showToast("دوست کی ID یا روم کوڈ لکھیں");
     if (!chatPeer) initChatPeer();
     if (chatConn && chatConn.open) { try { chatConn.close(); } catch(e){} }
-    const c = chatPeer.connect("gondal-chat-v16-" + target, { reliable: true });
+    const c = chatPeer.connect("gondal-chat-v17-" + target, { reliable: true });
     chatConn = c; bindChatConnection(c, false);
     document.getElementById('chatConnStatus').innerText = "⏳ جڑ رہے ہیں...";
   }
   function bindChatConnection(c, isIncoming) {
-    c.on('open', () => { document.getElementById('chatConnStatus').innerText = "✅ جڑ گئے! (" + c.peer.replace("gondal-chat-v16-", "") + ")"; showToast("✅ Chat جڑ گیا!"); });
+    c.on('open', () => { document.getElementById('chatConnStatus').innerText = "✅ جڑ گئے! (" + c.peer.replace("gondal-chat-v17-", "") + ")"; showToast("✅ Chat جڑ گیا!"); });
     c.on('data', (data) => { if (!data) return; if (data.type === 'msg') addBubble(data.text, false); if (data.type === 'img') addBubbleImage(data.dataUrl, false); });
     c.on('close', () => { document.getElementById('chatConnStatus').innerText = "❌ کنکشن بند"; });
   }
@@ -1703,6 +1891,8 @@
       if (state.score < amt) return showToast("GND کم ہے");
       state.score -= amt; state.tonBalance += amt * currentPrice / 0.1; showToast(`🔴 ${amt} GND فروخت!`);
     }
+    state.questProgress.trade = (state.questProgress.trade || 0) + 1;
+    updateDailyBanner();
     updateUI(); saveState();
   }
 
@@ -1740,12 +1930,12 @@
   function initLeaderboard(){
     try {
       gun = Gun(['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun']);
-      gun.get('gondal_lb_v16').map().on((d,k)=>{ if(d&&d.name&&typeof d.score==='number'){ lbData[k]={id:k,name:String(d.name).slice(0,20),score:d.score}; renderLeaderboard(); } });
+      gun.get('gondal_lb_v17').map().on((d,k)=>{ if(d&&d.name&&typeof d.score==='number'){ lbData[k]={id:k,name:String(d.name).slice(0,20),score:d.score}; renderLeaderboard(); } });
     } catch(e){}
     syncLeaderboard(); renderLeaderboard();
   }
   let lbTimer=null;
-  function syncLeaderboard(){ if(!gun) return; clearTimeout(lbTimer); lbTimer=setTimeout(()=>gun.get('gondal_lb_v16').get(String(state.userId)).put({name:state.userName||"Gondal",score:state.score,updated:Date.now()}),2000); }
+  function syncLeaderboard(){ if(!gun) return; clearTimeout(lbTimer); lbTimer=setTimeout(()=>gun.get('gondal_lb_v17').get(String(state.userId)).put({name:state.userName||"Gondal",score:state.score,updated:Date.now()}),2000); }
   function renderLeaderboard(){
     const el=document.getElementById('leaderboardList'); if(!el) return;
     const map={}; SEED_PLAYERS.forEach(p=>map[p.id]=p); Object.values(lbData).forEach(p=>map[p.id]=p);
@@ -1759,7 +1949,7 @@
   function syncProfileToGun() {
     if (!gun) return;
     try {
-      gun.get('gondal_profiles_v16').get(String(state.userId)).put({
+      gun.get('gondal_profiles_v17').get(String(state.userId)).put({
         name: state.userName || "Gondal", avatar: state.avatarUrl || "", bio: state.bio || "",
         social: state.social || {}, followers: state.followers || 0, creatorXp: state.creatorXp || 0, score: state.score || 0
       });
@@ -1847,6 +2037,7 @@
     if(tab==='account') { renderTotpQR(); renderAvatar(); renderMyVideosList(); }
     if(tab==='chat') initChatPeer();
     if(tab==='tasks') { updateReferralUI(); }
+    if(tab==='tap') { updateDailyBanner(); }
     if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
   }
   function showToast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
